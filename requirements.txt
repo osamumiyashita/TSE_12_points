@@ -1,0 +1,46 @@
+# データ分析
+pandas==2.2.0
+numpy==1.26.3
+matplotlib==3.8.2
+seaborn==0.13.1
+plotly==5.18.0
+
+# Web開発
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+flask==3.0.0
+
+# 開発ツール
+jupyter==1.0.0
+jupyterlab==4.0.10
+ipython==8.20.0
+
+# データ取得
+requests==2.31.0
+beautifulsoup4==4.12.3
+lxml==5.1.0
+httpx==0.26.0
+
+# AI/ML APIs
+google-generativeai==0.8.3
+
+# テスト
+pytest==7.4.4
+pytest-cov==4.1.0
+
+# その他
+python-dotenv==1.0.0
+pydantic==2.5.3
+pydantic-settings==2.1.0
+
+# 追加の便利なパッケージ
+sqlalchemy==2.0.25
+alembic==1.13.1
+redis==5.0.1
+celery==5.3.6
+
+# Lint and formatting tools (missing)
+flake8==6.0.0
+mypy==1.8.0
+black==24.1.1
+isort==5.13.2

@@ -1,0 +1,7 @@
+# EDINET RPA スクリプト用の依存パッケージ
+playwright==1.42.0
+asyncio-atexit==1.0.1
+
+# インストール手順:
+# 1. pip install -r requirements_rpa.txt
+# 2. python -m playwright install chromium

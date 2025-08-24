@@ -1,0 +1,40 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lss_ranking_app
+    volumes:
+      # 現在のディレクトリをコンテナの/appにマウント
+      - .:/app
+      # Jupyterの設定を永続化
+      - jupyter_config:/home/appuser/.jupyter
+    ports:
+      # FastAPI用ポート
+      - "8000:8000"
+      # Jupyter Lab用ポート
+      - "8888:8888"
+    environment:
+      # Pythonの設定
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      # アプリケーション設定
+      - DEBUG=${DEBUG:-True}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///./app.db}
+      - SECRET_KEY=${SECRET_KEY:-your-secret-key-here}
+      # Jupyterの設定
+      - JUPYTER_ENABLE_LAB=yes
+    env_file:
+      - .env
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  jupyter_config:
