@@ -13,23 +13,33 @@ node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+package-lock.json
 
 # IDE
 .vscode/
 .idea/
 *.swp
 *.swo
+*.vsix
 
 # Environment
 .env
 *.env.local
 *.env.*.local
+.env.supermemory
+env.txt
+
+# MCP and Tool Configuration (runtime/cache)
+.mcp/
+.serena/
 
 # Data files
 *.csv
 *.xlsx
 *.xlsm
 *.zip
+*.json
+companies_raw.json
 
 # Logs
 *.log
@@ -43,6 +53,9 @@ yarn-error.log*
 *.tmp
 *.bak
 ~*
+_ul
+_ul-*
+nul
 
 # Database
 *.db
@@ -51,3 +64,88 @@ yarn-error.log*
 
 # Docker
 docker-compose.override.yml
+.dockerignore
+
+# Airflow - Exclude logs directory to prevent access errors
+etl_dwh/airflow/logs/
+etl_dwh/airflow/logs/**
+**/airflow/logs/
+**/scheduler/latest
+
+# Generated outputs
+*.png
+*.html
+*.docx
+*.pdf
+
+# Backup and archive directories
+backup/
+old_python/
+misc_old/
+edinet_souce/
+
+# Working/temporary directories
+_ul/
+_ul-*/
+html/
+md/
+figma/
+fix_mojibake/
+flask_test/
+fujino/
+kabutan/
+manus/
+memAgent/
+moneyforward/
+persona/
+quantum_physics_resources/
+scripts/
+task_value_analysis/
+tests/
+posgresql_2025-08-13/
+postgreSQL/
+
+# Japanese directories (営業資料などの作業フォルダ)
+プレスリリース/
+商標登録/
+営業資料/
+実践編/
+
+# Working data directories
+LIST/
+M&A_DD/
+app/
+etl_dwh/
+
+# Test and demo scripts (keeping main source tracked)
+test_*.py
+demo_*.py
+quick_*.py
+simple_*.py
+*_examples.py
+analyze_*.py
+
+# Claude-generated temporary scripts (work-in-progress)
+claude_2025-*_*.py
+claude_2025-*_*.md
+claude_2025-*_*.env
+
+# Converter utilities (temporary)
+*_converter.py
+*_extractor.py
+*_visualizations.py
+*_integrated_*.py
+
+# Documentation (working/generated)
+*_analysis.md
+*_documentation.md
+*_report_*.md
+*_guide.md
+*_prompt.md
+*_instructions.md
+*_context.md
+*-human-capital-analysis.md
+
+# Specific temporary files
+human_capital_nittoc.txt
+docs/openai_guide/
