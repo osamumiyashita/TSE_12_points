@@ -1,0 +1,20 @@
+Render Save Section. Input Mode: formula, Save Name: ''
+Render Save Section. Input Mode: table, Save Name: ''
+Render Save Section. Input Mode: table, Save Name: ''
+Render Save Section. Input Mode: formula, Save Name: ''
+Render Save Section. Input Mode: formula, Save Name Input: ''
+Render Save Section. Input Mode: table, Save Name Input: ''
+Render Save Section. Input Mode: table, Save Name Input: ''
+Render Save Section. Input Mode: formula, Save Name Input: ''
+Form Submitted. Input Mode: table, Save Name Input: 'FixedSaveTest'
+Saving scenario: FixedSaveTest_20251130_070652, Mode: table
+Table Data Columns: ['年度', '売上高 (百万円)', 'NOPAT率 (%)', 'IC/S比率 (%)', 'WACC (%)']
+Table Data Head:
+          年度  売上高 (百万円)  NOPAT率 (%)  IC/S比率 (%)  WACC (%)
+0  FY2025.03     1000.0        10.0        80.0       6.0
+1  FY2026.03     1000.0        10.0        80.0       6.0
+2  FY2027.03     1000.0        10.0        80.0       6.0
+3  FY2028.03     1000.0        10.0        80.0       6.0
+4  FY2029.03     1000.0        10.0        80.0       6.0
+Save successful
+Save Error: `st.session_state.save_name_input` cannot be modified after the widget with key `save_name_input` is instantiated.

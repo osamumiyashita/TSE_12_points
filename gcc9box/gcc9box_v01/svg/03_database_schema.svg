@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1000">
+  <defs>
+    <style>
+      .title { font: bold 24px sans-serif; fill: #1e3c72; }
+      .subtitle { font: bold 16px sans-serif; fill: #2a5298; }
+      .text { font: 14px sans-serif; fill: #333; }
+      .small { font: 11px sans-serif; fill: #666; }
+      .table-header { fill: #1976d2; }
+      .table-row { fill: #e3f2fd; stroke: #1976d2; stroke-width: 1; }
+      .table-row-alt { fill: #bbdefb; stroke: #1976d2; stroke-width: 1; }
+      .pk { fill: #ffd54f; }
+      .fk { fill: #ffb74d; }
+      .relation { fill: none; stroke: #666; stroke-width: 2; marker-end: url(#arrowhead); }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#666" />
+    </marker>
+  </defs>
+  
+  <!-- Title -->
+  <text x="600" y="30" text-anchor="middle" class="title">DuckDB Database Schema</text>
+  <text x="600" y="55" text-anchor="middle" class="small">Scenario Storage and Management (scenarios.duckdb)</text>
+  
+  <!-- Table 1: scenarios -->
+  <rect x="50" y="100" width="500" height="200" fill="#fff" stroke="#1976d2" stroke-width="3" rx="5"/>
+  <rect x="50" y="100" width="500" height="40" class="table-header" rx="5"/>
+  <text x="300" y="128" text-anchor="middle" fill="white" font-weight="bold" font-size="18">📋 scenarios</text>
+  
+  <rect x="60" y="150" width="480" height="30" class="table-row"/>
+  <rect x="60" y="150" width="40" height="30" class="pk"/>
+  <text x="80" y="170" text-anchor="middle" class="small" font-weight="bold">PK</text>
+  <text x="130" y="170" class="text" font-weight="bold">scenario_id</text>
+  <text x="350" y="170" class="small">INTEGER</text>
+  <text x="450" y="170" class="small">Unique ID</text>
+  
+  <rect x="60" y="180" width="480" height="30" class="table-row-alt"/>
+  <text x="130" y="200" class="text">scenario_name</text>
+  <text x="350" y="200" class="small">VARCHAR</text>
+  <text x="450" y="200" class="small">User-defined name</text>
+  
+  <rect x="60" y="210" width="480" height="30" class="table-row"/>
+  <text x="130" y="230" class="text">created_at</text>
+  <text x="350" y="230" class="small">TIMESTAMP</text>
+  <text x="450" y="230" class="small">Creation time</text>
+  
+  <rect x="60" y="240" width="480" height="30" class="table-row-alt"/>
+  <text x="130" y="260" class="text">input_mode</text>
+  <text x="350" y="260" class="small">VARCHAR</text>
+  <text x="450" y="260" class="small">'formula' or 'table'</text>
+  
+  <rect x="60" y="270" width="480" height="30" class="table-row"/>
+  <text x="130" y="290" class="text">description</text>
+  <text x="350" y="290" class="small">VARCHAR</text>
+  <text x="450" y="290" class="small">Optional notes</text>
+  
+  <!-- Table 2: formula_inputs -->
+  <rect x="50" y="350" width="500" height="380" fill="#fff" stroke="#1976d2" stroke-width="3" rx="5"/>
+  <rect x="50" y="350" width="500" height="40" class="table-header" rx="5"/>
+  <text x="300" y="378" text-anchor="middle" fill="white" font-weight="bold" font-size="18">📐 formula_inputs</text>
+  
+  <rect x="60" y="400" width="480" height="25" class="table-row"/>
+  <rect x="60" y="400" width="40" height="25" class="fk"/>
+  <text x="80" y="417" text-anchor="middle" class="small" font-weight="bold">FK</text>
+  <text x="130" y="417" class="text" font-weight="bold">scenario_id</text>
+  <text x="350" y="417" class="small">INTEGER</text>
+  
+  <rect x="60" y="425" width="480" height="25" class="table-row-alt"/>
+  <text x="130" y="442" class="small">initial_year</text>
+  <text x="350" y="442" class="small">VARCHAR</text>
+  <text x="450" y="442" class="small">e.g., '2025-03'</text>
+  
+  <rect x="60" y="450" width="480" height="25" class="table-row"/>
+  <text x="130" y="467" class="small">revenue</text>
+  <text x="350" y="467" class="small">DOUBLE</text>
+  <text x="450" y="467" class="small">Initial revenue (¥)</text>
+  
+  <rect x="60" y="475" width="480" height="25" class="table-row-alt"/>
+  <text x="130" y="492" class="small">growth_rate</text>
+  <text x="350" y="492" class="small">DOUBLE</text>
+  <text x="450" y="492" class="small">Annual % (decimal)</text>
+  
+  <rect x="60" y="500" width="480" height="25" class="table-row"/>
+  <text x="130" y="517" class="small">op_profit</text>
+  <text x="350" y="517" class="small">DOUBLE</text>
+  <text x="450" y="517" class="small">Operating profit (¥)</text>
+  
+  <rect x="60" y="525" width="480" height="25" class="table-row-alt"/>
+  <text x="130" y="542" class="small">margin_change</text>
+  <text x="350" y="542" class="small">DOUBLE</text>
+  <text x="450" y="542" class="small">Annual margin Δ</text>
+  
+  <rect x="60" y="550" width="480" height="25" class="table-row"/>
+  <text x="130" y="567" class="small">ic</text>
+  <text x="350" y="567" class="small">DOUBLE</text>
+  <text x="450" y="567" class="small">Invested capital (¥)</text>
+  
+  <rect x="60" y="575" width="480" height="25" class="table-row-alt"/>
+  <text x="130" y="592" class="small">ic_ratio</text>
+  <text x="350" y="592" class="small">DOUBLE</text>
+  <text x="450" y="592" class="small">IC/S ratio (%)</text>
+  
+  <rect x="60" y="600" width="480" height="25" class="table-row"/>
+  <text x="130" y="617" class="small">ic_ratio_change</text>
+  <text x="350" y="617" class="small">DOUBLE</text>
+  <text x="450" y="617" class="small">Annual IC/S Δ</text>
+  
+  <rect x="60" y="625" width="480" height="25" class="table-row-alt"/>
+  <text x="130" y="642" class="small">tax_rate</text>
+  <text x="350" y="642" class="small">DOUBLE</text>
+  <text x="450" y="642" class="small">Effective tax rate</text>
+  
+  <rect x="60" y="650" width="480" height="25" class="table-row"/>
+  <text x="130" y="667" class="small">wacc</text>
+  <text x="350" y="667" class="small">DOUBLE</text>
+  <text x="450" y="667" class="small">Weighted avg cost</text>
+  
+  <rect x="60" y="675" width="480" height="25" class="table-row-alt"/>
+  <text x="130" y="692" class="small">... (5 more fields)</text>
+  <text x="350" y="692" class="small">DOUBLE</text>
+  <text x="450" y="692" class="small">Market cap, etc.</text>
+  
+  <!-- Table 3: table_inputs -->
+  <rect x="650" y="100" width="500" height="250" fill="#fff" stroke="#1976d2" stroke-width="3" rx="5"/>
+  <rect x="650" y="100" width="500" height="40" class="table-header" rx="5"/>
+  <text x="900" y="128" text-anchor="middle" fill="white" font-weight="bold" font-size="18">📊 table_inputs</text>
+  
+  <rect x="660" y="150" width="480" height="25" class="table-row"/>
+  <rect x="660" y="150" width="40" height="25" class="fk"/>
+  <text x="680" y="167" text-anchor="middle" class="small" font-weight="bold">FK</text>
+  <text x="730" y="167" class="text" font-weight="bold">scenario_id</text>
+  <text x="950" y="167" class="small">INTEGER</text>
+  
+  <rect x="660" y="175" width="480" height="25" class="table-row-alt"/>
+  <text x="730" y="192" class="text">year_index</text>
+  <text x="950" y="192" class="small">INTEGER</text>
+  <text x="1050" y="192" class="small">0-10</text>
+  
+  <rect x="660" y="200" width="480" height="25" class="table-row"/>
+  <text x="730" y="217" class="text">fiscal_year</text>
+  <text x="950" y="217" class="small">VARCHAR</text>
+  <text x="1050" y="217" class="small">'FY2025.03'</text>
+  
+  <rect x="660" y="225" width="480" height="25" class="table-row-alt"/>
+  <text x="730" y="242" class="text">revenue</text>
+  <text x="950" y="242" class="small">DOUBLE</text>
+  <text x="1050" y="242" class="small">Millions ¥</text>
+  
+  <rect x="660" y="250" width="480" height="25" class="table-row"/>
+  <text x="730" y="267" class="text">nopat_margin</text>
+  <text x="950" y="267" class="small">DOUBLE</text>
+  <text x="1050" y="267" class="small">% (decimal)</text>
+  
+  <rect x="660" y="275" width="480" height="25" class="table-row-alt"/>
+  <text x="730" y="292" class="text">ic_s_ratio</text>
+  <text x="950" y="292" class="small">DOUBLE</text>
+  <text x="1050" y="292" class="small">% (decimal)</text>
+  
+  <rect x="660" y="300" width="480" height="25" class="table-row"/>
+  <text x="730" y="317" class="text">wacc</text>
+  <text x="950" y="317" class="small">DOUBLE</text>
+  <text x="1050" y="317" class="small">% (decimal)</text>
+  
+  <text x="900" y="340" text-anchor="middle" class="small" fill="#666" font-style="italic">11 rows per scenario (Year 0-10)</text>
+  
+  <!-- Table 4: results -->
+  <rect x="650" y="400" width="500" height="250" fill="#fff" stroke="#1976d2" stroke-width="3" rx="5"/>
+  <rect x="650" y="400" width="500" height="40" class="table-header" rx="5"/>
+  <text x="900" y="428" text-anchor="middle" fill="white" font-weight="bold" font-size="18">💰 results</text>
+  
+  <rect x="660" y="450" width="480" height="25" class="table-row"/>
+  <rect x="660" y="450" width="40" height="25" class="fk"/>
+  <text x="680" y="467" text-anchor="middle" class="small" font-weight="bold">FK</text>
+  <text x="730" y="467" class="text" font-weight="bold">scenario_id</text>
+  <text x="950" y="467" class="small">INTEGER</text>
+  
+  <rect x="660" y="475" width="480" height="25" class="table-row-alt"/>
+  <text x="730" y="492" class="text">x1</text>
+  <text x="950" y="492" class="small">DOUBLE</text>
+  <text x="1050" y="492" class="small">Book value</text>
+  
+  <rect x="660" y="500" width="480" height="25" class="table-row"/>
+  <text x="730" y="517" class="text">x2</text>
+  <text x="950" y="517" class="small">DOUBLE</text>
+  <text x="1050" y="517" class="small">Excess profit value</text>
+  
+  <rect x="660" y="525" width="480" height="25" class="table-row-alt"/>
+  <text x="730" y="542" class="text">growth_value_total</text>
+  <text x="950" y="542" class="small">DOUBLE</text>
+  <text x="1050" y="542" class="small">X3-X12 + X12'</text>
+  
+  <rect x="660" y="550" width="480" height="25" class="table-row"/>
+  <text x="730" y="567" class="text">x14</text>
+  <text x="950" y="567" class="small">DOUBLE</text>
+  <text x="1050" y="567" class="small">Shareholder value</text>
+  
+  <rect x="660" y="575" width="480" height="25" class="table-row-alt"/>
+  <text x="730" y="592" class="text">x15</text>
+  <text x="950" y="592" class="small">DOUBLE</text>
+  <text x="1050" y="592" class="small">Gap</text>
+  
+  <rect x="660" y="600" width="480" height="25" class="table-row"/>
+  <text x="730" y="617" class="text">x16</text>
+  <text x="950" y="617" class="small">DOUBLE</text>
+  <text x="1050" y="617" class="small">Market cap</text>
+  
+  <!-- Relationships -->
+  <path d="M 300 300 L 300 350" class="relation"/>
+  <path d="M 550 200 L 650 200" class="relation"/>
+  <path d="M 550 250 L 600 250 L 600 500 L 650 500" class="relation"/>
+  
+  <!-- Legend -->
+  <rect x="50" y="780" width="1100" height="180" fill="#f5f5f5" stroke="#999" stroke-width="1" rx="5"/>
+  <text x="600" y="805" text-anchor="middle" class="subtitle">📖 Database Features \u0026 Usage</text>
+  
+  <text x="70" y="830" class="text" font-weight="bold">Key Features:</text>
+  <text x="80" y="850" class="small">• Stores both formula-based and table-based inputs</text>
+  <text x="80" y="865" class="small">• Maintains calculation history with timestamps</text>
+  <text x="80" y="880" class="small">• Enables scenario comparison and analysis</text>
+  <text x="80" y="895" class="small">• Fast SQL queries for filtering and aggregation</text>
+  
+  <text x="600" y="830" class="text" font-weight="bold">Example Queries:</text>
+  <text x="610" y="850" class="small" font-family="monospace">SELECT * FROM scenarios WHERE input_mode = 'table'</text>
+  <text x="610" y="865" class="small" font-family="monospace">SELECT scenario_name, x14, x16 FROM scenarios JOIN results</text>
+  <text x="610" y="880" class="small" font-family="monospace">DELETE FROM scenarios WHERE scenario_id = 5</text>
+  
+  <text x="70" y="920" class="text" font-weight="bold">Storage Location:</text>
+  <text x="80" y="940" class="small" font-family="monospace">data/scenarios.duckdb (SQLite-compatible file)</text>
+  
+  <rect x="60" y="955" width="20" height="15" class="pk"/>
+  <text x="85" y="967" class="small">Primary Key (PK)</text>
+  
+  <rect x="200" y="955" width="20" height="15" class="fk"/>
+  <text x="225" y="967" class="small">Foreign Key (FK)</text>
+  
+</svg>

@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900">
+  <defs>
+    <style>
+      .title { font: bold 24px sans-serif; fill: #1e3c72; }
+      .subtitle { font: bold 16px sans-serif; fill: #2a5298; }
+      .text { font: 14px sans-serif; fill: #333; }
+      .small { font: 12px sans-serif; fill: #666; }
+      .step-box { fill: #e3f2fd; stroke: #1976d2; stroke-width: 2; }
+      .decision { fill: #fff3e0; stroke: #f57c00; stroke-width: 2; }
+      .process { fill: #f3e5f5; stroke: #7b1fa2; stroke-width: 2; }
+      .data { fill: #e8f5e9; stroke: #388e3c; stroke-width: 2; }
+      .arrow { fill: none; stroke: #666; stroke-width: 2; marker-end: url(#arrowhead); }
+      .yes-arrow { fill: none; stroke: #388e3c; stroke-width: 2; marker-end: url(#arrowhead-green); }
+      .no-arrow { fill: none; stroke: #d32f2f; stroke-width: 2; marker-end: url(#arrowhead-red); }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#666" />
+    </marker>
+    <marker id="arrowhead-green" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#388e3c" />
+    </marker>
+    <marker id="arrowhead-red" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#d32f2f" />
+    </marker>
+  </defs>
+  
+  <!-- Title -->
+  <text x="700" y="30" text-anchor="middle" class="title">Data Flow Diagram - User Journey</text>
+  <text x="700" y="55" text-anchor="middle" class="small">From Input to Output with DuckDB Integration</text>
+  
+  <!-- Start -->
+  <ellipse cx="700" cy="100" rx="80" ry="30" fill="#4caf50" stroke="#2e7d32" stroke-width="2"/>
+  <text x="700" y="108" text-anchor="middle" fill="white" font-weight="bold">🚀 START</text>
+  
+  <!-- Step 1: Mode Selection -->
+  <path d="M 700 130 L 700 170" class="arrow"/>
+  <polygon points="550,170 850,170 850,270 550,270" class="decision"/>
+  <text x="700" y="195" text-anchor="middle" class="text" font-weight="bold">1️⃣ Select Input Mode</text>
+  <text x="700" y="220" text-anchor="middle" class="small">Formula-based or Table-based?</text>
+  <text x="700" y="245" text-anchor="middle" class="small">st.radio() selection</text>
+  
+  <!-- Formula Mode Branch -->
+  <path d="M 550 220 L 300 220" class="yes-arrow"/>
+  <text x="420" y="210" class="small" fill="#388e3c">Formula Mode</text>
+  
+  <rect x="100" y="280" width="400" height="140" class="step-box" rx="10"/>
+  <text x="300" y="305" text-anchor="middle" class="subtitle">📐 Formula Mode Input</text>
+  <text x="120" y="330" class="small">User enters 15 parameters:</text>
+  <text x="130" y="350" class="small">• Initial year, revenue, growth rate</text>
+  <text x="130" y="365" class="small">• Operating profit, margin change</text>
+  <text x="130" y="380" class="small">• IC, IC/S ratio, tax rate, WACC</text>
+  <text x="130" y="395" class="small">• Market cap, perpetual growth, etc.</text>
+  <text x="120" y="415" class="small" font-weight="bold">→ st.form() with number_input widgets</text>
+  
+  <!-- Table Mode Branch -->
+  <path d="M 850 220 L 1100 220" class="yes-arrow"/>
+  <text x="970" y="210" class="small" fill="#388e3c">Table Mode</text>
+  
+  <rect x="900" y="280" width="400" height="140" class="step-box" rx="10"/>
+  <text x="1100" y="305" text-anchor="middle" class="subtitle">📊 Table Mode Input</text>
+  <text x="920" y="330" class="small">User edits year-by-year table:</text>
+  <text x="930" y="350" class="small">• 11 rows (Year 0-10)</text>
+  <text x="930" y="365" class="small">• Columns: Revenue, NOPAT%, IC/S%, WACC%</text>
+  <text x="930" y="380" class="small">• Direct editing like Excel</text>
+  <text x="920" y="400" class="small" font-weight="bold">→ st.data_editor() with editable DataFrame</text>
+  <text x="920" y="415" class="small">→ Additional params: tax rate, book value, etc.</text>
+  
+  <!-- Converge to Calculation -->
+  <path d="M 300 420 L 300 480 L 700 480" class="arrow"/>
+  <path d="M 1100 420 L 1100 480 L 700 480" class="arrow"/>
+  
+  <!-- Step 2: Calculation -->
+  <rect x="500" y="480" width="400" height="120" class="process" rx="10"/>
+  <text x="700" y="505" text-anchor="middle" class="subtitle">⚡ Financial Calculation</text>
+  <text x="520" y="530" class="small">FinancialModel.calculate(inputs)</text>
+  <text x="530" y="550" class="small">1. Parse inputs (formula or table data)</text>
+  <text x="530" y="565" class="small">2. Generate 11-year projection</text>
+  <text x="530" y="580" class="small">3. Calculate EVA, NOPAT, IC, ROIC for each year</text>
+  <text x="530" y="595" class="small">4. Compute X1-X16 valuation summary</text>
+  
+  <path d="M 700 600 L 700 640" class="arrow"/>
+  
+  <!-- Step 3: Results Generated -->
+  <rect x="500" y="640" width="400" height="80" class="data" rx="10"/>
+  <text x="700" y="665" text-anchor="middle" class="subtitle">📊 Results Generated</text>
+  <text x="520" y="690" class="small">• DataFrame: 11-year projection (df)</text>
+  <text x="520" y="705" class="small">• Summary dict: X1-X16 values (summary)</text>
+  
+  <!-- Step 4: Save Decision -->
+  <path d="M 700 720 L 700 760" class="arrow"/>
+  <polygon points="600,760 800,760 800,840 600,840" class="decision"/>
+  <text x="700" y="785" text-anchor="middle" class="text" font-weight="bold">💾 Save Scenario?</text>
+  <text x="700" y="810" text-anchor="middle" class="small">User clicks "Save" button?</text>
+  
+  <!-- Yes - Save to DB -->
+  <path d="M 800 800 L 1050 800" class="yes-arrow"/>
+  <text x="920" y="790" class="small" fill="#388e3c">Yes</text>
+  
+  <rect x="1050" y="750" width="300" height="100" fill="#bbdefb" stroke="#1976d2" stroke-width="2" rx="10"/>
+  <text x="1200" y="775" text-anchor="middle" class="subtitle">🗄️ Save to DuckDB</text>
+  <text x="1070" y="800" class="small">db.save_scenario()</text>
+  <text x="1080" y="815" class="small">• Insert into scenarios table</text>
+  <text x="1080" y="830" class="small">• Save inputs (formula or table)</text>
+  <text x="1080" y="845" class="small">• Save results (X1-X16)</text>
+  
+  <path d="M 1200 850 L 1200 880 L 700 880 L 700 860" class="arrow"/>
+  
+  <!-- No - Skip Save -->
+  <path d="M 600 800 L 450 800" class="no-arrow"/>
+  <text x="520" y="790" class="small" fill="#d32f2f">No</text>
+  
+  <rect x="250" y="760" width="200" height="80" fill="#ffccbc" stroke="#d32f2f" stroke-width="1" rx="5"/>
+  <text x="350" y="785" text-anchor="middle" class="small">Skip saving</text>
+  <text x="350" y="805" text-anchor="middle" class="small">Results shown</text>
+  <text x="350" y="820" text-anchor="middle" class="small">but not persisted</text>
+  
+  <path d="M 350 840 L 350 880 L 700 880 L 700 860" class="arrow"/>
+  
+  <!-- Step 5: Display Results -->
+  <rect x="200" y="860" width="1000" height="20" fill="none" stroke="none"/>
+  <path d="M 700 860 L 700 900" class="arrow"/>
+  
+  <rect x="100" y="900" width="1200" height="0" fill="none" stroke="none"/>
+  
+  <!-- Display Components -->
+  <rect x="100" y="900" width="280" height="0" fill="none"/>
+  
+  <!-- Summary Cards -->
+  <rect x="50" y="900" width="250" height="0" fill="none"/>
+  
+  <!-- Waterfall Chart -->
+  <rect x="350" y="900" width="300" height="0" fill="none"/>
+  
+  <!-- Projection Table -->
+  <rect x="700" y="900" width="300" height="0" fill="none"/>
+  
+  <!-- Export Options -->
+  <rect x="1050" y="900" width="300" height="0" fill="none"/>
+  
+  <!-- End -->
+  <ellipse cx="700" cy="880" rx="80" ry="30" fill="#f44336" stroke="#c62828" stroke-width="2"/>
+  <text x="700" y="888" text-anchor="middle" fill="white" font-weight="bold">🏁 END</text>
+  
+  <!-- Side Panel: Load Scenario -->
+  <rect x="50" y="450" width="300" height="140" fill="#fff9c4" stroke="#f57f17" stroke-width="2" stroke-dasharray="5,5" rx="10"/>
+  <text x="200" y="475" text-anchor="middle" class="subtitle">📂 Load Saved Scenario</text>
+  <text x="70" y="500" class="small">Alternative Flow:</text>
+  <text x="80" y="520" class="small">1. User selects from scenario list</text>
+  <text x="80" y="535" class="small">2. db.load_scenario(id)</text>
+  <text x="80" y="550" class="small">3. Populate inputs from DB</text>
+  <text x="80" y="565" class="small">4. Display saved results</text>
+  <text x="80" y="580" class="small">5. User can modify and recalculate</text>
+  
+  <path d="M 200 590 L 200 640 L 500 640" stroke="#f57f17" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrowhead)"/>
+  
+</svg>

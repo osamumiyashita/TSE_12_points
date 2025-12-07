@@ -1,0 +1,132 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Class Diagram" id="class-diagram">
+    <mxGraphModel dx="1422" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" value="Class Diagram - Python Modules" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=20;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="450" y="20" width="500" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- FinancialModel Class -->
+        <mxCell id="financial-model" value="FinancialModel" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="80" y="100" width="400" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="fm-attrs" value="+ Attributes: None (stateless)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="financial-model">
+          <mxGeometry y="26" width="400" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="fm-line" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" vertex="1" parent="financial-model">
+          <mxGeometry y="52" width="400" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="fm-calc" value="+ calculate(inputs: dict) → (DataFrame, dict)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;" vertex="1" parent="financial-model">
+          <mxGeometry y="60" width="400" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="fm-calc-desc" value="  • Main calculation engine&#xa;  • Returns: (projection_df, summary_dict)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10;" vertex="1" parent="financial-model">
+          <mxGeometry y="86" width="400" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="fm-wacc" value="+ calculate_wacc(params: dict) → dict" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;" vertex="1" parent="financial-model">
+          <mxGeometry y="120" width="400" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="fm-wacc-desc" value="  • Calculate WACC from VI/COR&#xa;  • Returns: {wacc, beta, coe, ...}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10;" vertex="1" parent="financial-model">
+          <mxGeometry y="146" width="400" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="fm-private1" value="- _calculate_year(year_data: dict) → dict" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="financial-model">
+          <mxGeometry y="180" width="400" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="fm-private2" value="- _calculate_eva(nopat, ic, wacc) → float" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="financial-model">
+          <mxGeometry y="206" width="400" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="fm-private3" value="- _calculate_pv_factor(year, wacc) → float" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="financial-model">
+          <mxGeometry y="232" width="400" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="fm-private4" value="- _weighted_average(items: list) → float" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="financial-model">
+          <mxGeometry y="258" width="400" height="26" as="geometry" />
+        </mxCell>
+        
+        <!-- ScenarioDatabase Class -->
+        <mxCell id="scenario-db" value="ScenarioDatabase" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="80" y="480" width="400" height="340" as="geometry" />
+        </mxCell>
+        <mxCell id="db-attrs" value="- db_path: str&#xa;- conn: duckdb.DuckDBPyConnection" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="scenario-db">
+          <mxGeometry y="26" width="400" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="db-line" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" vertex="1" parent="scenario-db">
+          <mxGeometry y="60" width="400" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="db-init" value="+ __init__(db_path: str)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;" vertex="1" parent="scenario-db">
+          <mxGeometry y="68" width="400" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="db-save" value="+ save_scenario(name, mode, inputs, results) → int" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;" vertex="1" parent="scenario-db">
+          <mxGeometry y="94" width="400" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="db-save-desc" value="  • Save scenario to database&#xa;  • Returns: scenario_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10;" vertex="1" parent="scenario-db">
+          <mxGeometry y="120" width="400" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="db-load" value="+ load_scenario(scenario_id: int) → dict" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;" vertex="1" parent="scenario-db">
+          <mxGeometry y="154" width="400" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="db-load-desc" value="  • Load scenario from database&#xa;  • Returns: {scenario, inputs, results}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10;" vertex="1" parent="scenario-db">
+          <mxGeometry y="180" width="400" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="db-list" value="+ list_scenarios() → DataFrame" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;" vertex="1" parent="scenario-db">
+          <mxGeometry y="214" width="400" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="db-delete" value="+ delete_scenario(scenario_id: int) → None" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;" vertex="1" parent="scenario-db">
+          <mxGeometry y="240" width="400" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="db-close" value="+ close() → None" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;" vertex="1" parent="scenario-db">
+          <mxGeometry y="266" width="400" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="db-private" value="- _create_tables() → None" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="scenario-db">
+          <mxGeometry y="292" width="400" height="26" as="geometry" />
+        </mxCell>
+        
+        <!-- Streamlit App (Pseudo-class) -->
+        <mxCell id="streamlit-app" value="StreamlitApp (app.py)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="600" y="100" width="500" height="280" as="geometry" />
+        </mxCell>
+        <mxCell id="app-attrs" value="Session State:&#xa;  • inputs: dict&#xa;  • wacc_inputs: dict&#xa;  • table_data: DataFrame&#xa;  • run_calculation: bool&#xa;  • calc_mode: str" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="streamlit-app">
+          <mxGeometry y="26" width="500" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="app-line" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" vertex="1" parent="streamlit-app">
+          <mxGeometry y="120" width="500" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="app-ui" value="UI Components:&#xa;  • Input mode selector (radio)&#xa;  • Formula form (st.form)&#xa;  • Table editor (st.data_editor)&#xa;  • WACC calculator (expander)&#xa;  • Results display (cards, charts, tables)&#xa;  • Scenario management (save/load buttons)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="streamlit-app">
+          <mxGeometry y="128" width="500" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="app-helpers" value="Helper Functions:&#xa;  • format_number(val, divisor)&#xa;  • card_html(label, value, class)&#xa;  • operator_html(symbol)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="streamlit-app">
+          <mxGeometry y="232" width="500" height="52" as="geometry" />
+        </mxCell>
+        
+        <!-- Relationships -->
+        <mxCell id="rel1" value="uses" style="edgeStyle=orthogonalEdgeStyle;fontSize=12;html=1;endArrow=open;endFill=0;strokeWidth=2;dashed=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" edge="1" parent="1" source="streamlit-app" target="financial-model">
+          <mxGeometry width="160" relative="1" as="geometry">
+            <mxPoint x="600" y="200" as="sourcePoint" />
+            <mxPoint x="760" y="200" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="550" y="170" />
+              <mxPoint x="550" y="175" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel2" value="uses" style="edgeStyle=orthogonalEdgeStyle;fontSize=12;html=1;endArrow=open;endFill=0;strokeWidth=2;dashed=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.25;entryDx=0;entryDy=0;" edge="1" parent="1" source="streamlit-app" target="scenario-db">
+          <mxGeometry width="160" relative="1" as="geometry">
+            <mxPoint x="600" y="500" as="sourcePoint" />
+            <mxPoint x="760" y="500" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="850" y="565" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- Legend -->
+        <mxCell id="legend" value="Legend:&#xa;&#xa;+ Public method/attribute&#xa;- Private method/attribute&#xa;&#xa;→ Uses (dependency)&#xa;&#xa;calculations.py: FinancialModel&#xa;database.py: ScenarioDatabase&#xa;app.py: Streamlit UI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=left;verticalAlign=top;spacingLeft=10;spacingTop=10;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="600" y="450" width="250" height="200" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,47 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Data Flow" id="data-flow">
+    <mxGraphModel dx="1422" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <mxCell id="start" value="START" style="ellipse;fillColor=#4caf50;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="720" y="80" width="160" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="mode-select" value="Select Input Mode" style="rhombus;fillColor=#fff3e0;" vertex="1" parent="1">
+          <mxGeometry x="640" y="180" width="320" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="formula-mode" value="Formula Mode Input" style="rounded=1;fillColor=#e3f2fd;" vertex="1" parent="1">
+          <mxGeometry x="100" y="380" width="400" height="160" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="table-mode" value="Table Mode Input" style="rounded=1;fillColor=#e3f2fd;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="380" width="400" height="160" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="calculation" value="Financial Calculation" style="rounded=1;fillColor=#f3e5f5;" vertex="1" parent="1">
+          <mxGeometry x="500" y="600" width="400" height="140" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="results" value="Results Generated" style="rounded=1;fillColor=#e8f5e9;" vertex="1" parent="1">
+          <mxGeometry x="500" y="780" width="400" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="save-decision" value="Save Scenario?" style="rhombus;fillColor=#fff3e0;" vertex="1" parent="1">
+          <mxGeometry x="600" y="900" width="200" height="120" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="save-db" value="Save to DuckDB" style="rounded=1;fillColor=#bbdefb;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="890" width="300" height="120" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="end" value="Display Results" style="ellipse;fillColor=#f44336;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="620" y="1050" width="160" height="80" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
