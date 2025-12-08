@@ -742,7 +742,7 @@ with tab_analysis:
             f_update_from_revenue()
 
             # Growth rate: input 0.05, display as "5%"
-            displayed_growth = st.number_input("3. 平均売上高成長率", value=st.session_state.inputs['growth_rate'], step=0.01, format="%.4f")
+            displayed_growth = st.number_input("3. 平均売上高成長率", value=st.session_state.inputs['growth_rate'], step=0.01, format="%.2f")
             st.session_state.inputs['growth_rate'] = displayed_growth
             st.caption("入力例: 5% → 0.05")
             
@@ -763,7 +763,7 @@ with tab_analysis:
             st.markdown(f"**営業利益率 (自動計算):** `{calculated_margin_pct:.2f}%`")
 
             # Margin change: input 0.005, display as "0.5pt"
-            displayed_margin_chg = st.number_input("5. 営業利益率変化 (pt/年)", value=st.session_state.inputs['margin_change'], step=0.001, format="%.4f")
+            displayed_margin_chg = st.number_input("5. 営業利益率変化 (pt/年)", value=st.session_state.inputs['margin_change'], step=0.001, format="%.2f")
             st.session_state.inputs['margin_change'] = displayed_margin_chg
             st.caption("入力例: 0.5pt → 0.005")
 
@@ -785,7 +785,7 @@ with tab_analysis:
                 "7. IC/S比率",
                 value=st.session_state.inputs['ic_ratio'],
                 step=0.01,
-                format="%.4f",
+                format="%.2f",
                 key="f_ic_ratio",
                 on_change=f_update_ic_from_ratio
             )
@@ -793,17 +793,17 @@ with tab_analysis:
             st.caption("入力例: 80% → 0.80")
 
             # IC/S ratio change
-            displayed_ic_ratio_chg = st.number_input("8. IC/S比率変化 (pt/年)", value=st.session_state.inputs['ic_ratio_change'], step=0.001, format="%.4f")
+            displayed_ic_ratio_chg = st.number_input("8. IC/S比率変化 (pt/年)", value=st.session_state.inputs['ic_ratio_change'], step=0.001, format="%.2f")
             st.session_state.inputs['ic_ratio_change'] = displayed_ic_ratio_chg
             st.caption("入力例: -1pt → -0.01")
 
             # Tax rate
-            displayed_tax = st.number_input("9. 実効税率", value=st.session_state.inputs['tax_rate'], step=0.01, format="%.4f")
+            displayed_tax = st.number_input("9. 実効税率", value=st.session_state.inputs['tax_rate'], step=0.01, format="%.2f")
             st.session_state.inputs['tax_rate'] = displayed_tax
             st.caption("入力例: 30% → 0.30")
 
             # WACC Input (Direct)
-            displayed_wacc = st.number_input("10. WACC", value=st.session_state.inputs['wacc'], step=0.01, format="%.4f")
+            displayed_wacc = st.number_input("10. WACC", value=st.session_state.inputs['wacc'], step=0.01, format="%.2f")
             st.session_state.inputs['wacc'] = displayed_wacc
             st.caption("入力例: 8% → 0.08 | 詳細計算は下部で設定可能")
 
@@ -820,7 +820,7 @@ with tab_analysis:
             st.session_state.inputs['market_cap_date'] = st.date_input("13. 時価総額計測日", value=st.session_state.inputs['market_cap_date'])
 
             # Perpetual growth rate
-            displayed_perp_growth = st.number_input("14. 永久成長率", value=st.session_state.inputs['perpetual_growth'], step=0.01, format="%.4f")
+            displayed_perp_growth = st.number_input("14. 永久成長率", value=st.session_state.inputs['perpetual_growth'], step=0.01, format="%.2f")
             st.session_state.inputs['perpetual_growth'] = displayed_perp_growth
             st.caption("入力例: 2% → 0.02")
 
@@ -867,25 +867,25 @@ with tab_analysis:
             st.session_state.base_op_profit = displayed_op_profit * input_multiplier
             update_margin_from_op()
             
-            base_op_margin = st.number_input("初期営業利益率", key="base_op_margin", step=0.01, format="%.4f", on_change=update_op_from_margin)
+            base_op_margin = st.number_input("初期営業利益率", key="base_op_margin", step=0.01, format="%.2f", on_change=update_op_from_margin)
             st.caption("入力例: 10% → 0.10")
 
             displayed_ic = st.number_input(f"初期投下資本 ({input_label})", value=math.floor(st.session_state.get('base_invested_capital', 0.0) / input_multiplier), step=1, format="%d", key="base_invested_capital_display")
             st.session_state.base_invested_capital = displayed_ic * input_multiplier
             update_ratio_from_ic()
 
-            base_ic_s_ratio = st.number_input("初期IC/S比率", key="base_ic_s_ratio", step=0.01, format="%.4f", on_change=update_ic_from_ratio)
+            base_ic_s_ratio = st.number_input("初期IC/S比率", key="base_ic_s_ratio", step=0.01, format="%.2f", on_change=update_ic_from_ratio)
             st.caption("入力例: 80% → 0.80")
 
-            base_perpetual_growth = st.number_input("永久成長率", value=0.01, step=0.01, format="%.4f", key="base_perpetual_growth")
+            base_perpetual_growth = st.number_input("永久成長率", value=0.01, step=0.01, format="%.2f", key="base_perpetual_growth")
             st.caption("入力例: 1% → 0.01")
 
             displayed_share_index = st.number_input(f"発行済株式数 ({input_label})", value=math.floor(st.session_state.get('base_share_index', 100.0) / input_multiplier), step=1, format="%d", key="base_share_index_display")
             st.session_state.base_share_index = displayed_share_index * input_multiplier
 
-            base_tax_rate = st.number_input("実効税率", value=0.30, step=0.01, format="%.4f", key="base_tax_rate")
+            base_tax_rate = st.number_input("実効税率", value=0.30, step=0.01, format="%.2f", key="base_tax_rate")
             st.caption("入力例: 30% → 0.30")
-            base_wacc = st.number_input("WACC", value=0.06, step=0.01, format="%.4f", key="base_wacc")
+            base_wacc = st.number_input("WACC", value=0.06, step=0.01, format="%.2f", key="base_wacc")
             st.caption("入力例: 6% → 0.06")
 
         # --- Table Input Settings ---
