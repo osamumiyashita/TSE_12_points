@@ -19,27 +19,44 @@ def safe_eval(expression, max_value=1000000000000000):  # 1000兆 max
         Evaluated result or None if error
     """
     try:
-        # Remove spaces and convert to lowercase for processing
+        # Remove spaces for processing
         expr = expression.strip()
 
         # Replace common symbols
         expr = expr.replace('×', '*').replace('÷', '/').replace('x', '*').replace('X', '*')
         expr = expr.replace('、', '').replace(',', '')  # Remove commas for calculation
 
-        # Security: Only allow safe characters
-        allowed_chars = '0123456789+-*/().eE '
-        if not all(c in allowed_chars for c in expr):
+        # Replace ^ with ** for exponentiation (Excel style)
+        expr = expr.replace('^', '**')
+
+        # Security: Only allow safe characters (now including **)
+        allowed_chars = '0123456789+-*/().eE^ '
+        if not all(c in allowed_chars + '*' for c in expr.replace('**', '^')):
             return None
 
-        # Evaluate the expression
-        result = eval(expr)
+        # Add math functions for better calculation support
+        import math
+        safe_dict = {
+            'sqrt': math.sqrt,
+            'pow': pow,
+            'abs': abs,
+            'round': round,
+            'floor': math.floor,
+            'ceil': math.ceil,
+            'pi': math.pi,
+            'e': math.e
+        }
+
+        # Evaluate the expression with math functions available
+        result = eval(expr, {"__builtins__": {}}, safe_dict)
 
         # Check max limit (1000兆)
         if abs(result) > max_value:
             return f"Error: 最大値超過 (>{max_value:,})"
 
         return result
-    except:
+    except Exception as e:
+        # Return None for any evaluation errors
         return None
 
 def format_result(value, decimal_places=2):
