@@ -799,6 +799,10 @@ with tab_analysis:
             st.session_state.inputs['ic_ratio'] = displayed_ic_ratio
             st.caption(f"= {format_as_percentage(displayed_ic_ratio, 2)}")
 
+            # Display calculated IC/S ratio (read-only) based on IC / Revenue
+            calculated_ic_ratio_value = st.session_state.inputs['ic_ratio']
+            st.markdown(f"**IC/S比率 (自動計算):** `{format_as_percentage(calculated_ic_ratio_value, 2)}`")
+
             # IC/S ratio change
             displayed_ic_ratio_chg = st.number_input("8. IC/S比率変化 (pt/年)", value=st.session_state.inputs['ic_ratio_change'], step=0.001)
             st.session_state.inputs['ic_ratio_change'] = displayed_ic_ratio_chg
