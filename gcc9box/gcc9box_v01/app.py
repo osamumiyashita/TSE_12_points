@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
@@ -11,6 +12,7 @@ from database import ScenarioDatabase
 import datetime
 from ai_features import ai_scenario_analyzer
 from calculator import render_calculator
+from excel_calc import render_multi_calc_section, render_calc_input
 
 # Helper function for formatting numbers with dynamic decimal places
 def format_number(value, decimal_places=2, use_comma=True):
@@ -717,11 +719,18 @@ with tab_analysis:
         )
 
     with col_calc:
-        st.markdown('<div class="section-title">🧮 計算機</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title">🧮 計算ツール</div>', unsafe_allow_html=True)
 
-        # Calculator popup button
-        if st.button("🧮 電卓を開く", key="open_calculator", use_container_width=True, help="計算機を使用して値を計算"):
-            st.session_state['show_calculator'] = True
+        col_btn1, col_btn2 = st.columns(2)
+        with col_btn1:
+            # Calculator popup button
+            if st.button("🧮 電卓", key="open_calculator", use_container_width=True, help="電卓を開く"):
+                st.session_state['show_calculator'] = True
+
+        with col_btn2:
+            # Excel calc button
+            if st.button("📊 Excel計算", key="open_excel_calc", use_container_width=True, help="Excel風計算"):
+                st.session_state['show_excel_calc'] = not st.session_state.get('show_excel_calc', False)
 
     # Calculator Popup Dialog
     if st.session_state.get('show_calculator', False):
@@ -747,6 +756,23 @@ with tab_analysis:
             st.caption("💡 Tip: Press 'Copy' button to copy the result to clipboard.")
 
         calculator_dialog()
+
+    # Excel-like Calculation Section
+    if st.session_state.get('show_excel_calc', False):
+        st.markdown("---")
+        with st.container():
+            st.markdown("### 📊 Excel風計算 (Excel-like Calculations)")
+            st.info("💡 数式を入力してEnterキーで計算。例: (1000/200)*15 | 最大値: 1,000兆")
+
+            # Use the decimal places setting from sidebar
+            decimal_places = st.session_state.get('decimal_places', 2)
+
+            # Render the multi-calculation section
+            render_multi_calc_section(
+                section_key="main_calc",
+                max_rows=20,
+                decimal_places=decimal_places
+            )
 
     st.markdown("---")
     
