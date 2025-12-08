@@ -10,6 +10,7 @@ from database import ScenarioDatabase
 
 import datetime
 from ai_features import ai_scenario_analyzer
+from calculator import render_calculator
 
 # Helper function for formatting numbers with dynamic decimal places
 def format_number(value, decimal_places=2, use_comma=True):
@@ -702,16 +703,51 @@ st.markdown(f"### 📂 現在のモデル: **{st.session_state.get('current_scen
 tab_analysis, tab_comparison, tab_ai = st.tabs(["📊 単独分析 (Analysis)", "⚖️ モデル比較 (Comparison)", "🤖 AI分析 (Analysis)"])
 
 with tab_analysis:
-    # Input Mode Selector
-    st.markdown('<div class="section-title">📝 入力モード選択</div>', unsafe_allow_html=True)
-    input_mode = st.radio(
-        "入力方式を選択してください",
-        options=['formula', 'table'],
-        format_func=lambda x: '📊 数式モード (成長率ベース)' if x == 'formula' else '📋 テーブルモード (年度別直接入力)',
-        horizontal=True,
-        key='input_mode'
-    )
-    
+    # Input Mode Selector with Calculator
+    col_mode, col_calc = st.columns([4, 1])
+
+    with col_mode:
+        st.markdown('<div class="section-title">📝 入力モード選択</div>', unsafe_allow_html=True)
+        input_mode = st.radio(
+            "入力方式を選択してください",
+            options=['formula', 'table'],
+            format_func=lambda x: '📊 数式モード (成長率ベース)' if x == 'formula' else '📋 テーブルモード (年度別直接入力)',
+            horizontal=True,
+            key='input_mode'
+        )
+
+    with col_calc:
+        st.markdown('<div class="section-title">🧮 計算機</div>', unsafe_allow_html=True)
+
+        # Calculator popup button
+        if st.button("🧮 電卓を開く", key="open_calculator", use_container_width=True, help="計算機を使用して値を計算"):
+            st.session_state['show_calculator'] = True
+
+    # Calculator Popup Dialog
+    if st.session_state.get('show_calculator', False):
+        @st.dialog("🧮 電卓 (Calculator)", width="large")
+        def calculator_dialog():
+            st.markdown("### 計算結果をコピーして入力フィールドに貼り付けできます")
+
+            # Render calculator
+            result = render_calculator()
+
+            # Show current result
+            st.markdown("---")
+            col1, col2 = st.columns(2)
+            with col1:
+                st.info(f"**現在の値:** {result}")
+            with col2:
+                if st.button("❌ 閉じる", use_container_width=True):
+                    st.session_state['show_calculator'] = False
+                    st.rerun()
+
+            # Copy instruction
+            st.caption("💡 ヒント: 「コピー」ボタンをクリックして、計算結果をクリップボードにコピーできます。")
+            st.caption("💡 Tip: Press 'Copy' button to copy the result to clipboard.")
+
+        calculator_dialog()
+
     st.markdown("---")
     
     # Conditional Input Forms
