@@ -214,10 +214,15 @@ def render_calculation_row(row_key, decimal_places=2):
 
 def render_multi_calc_section(section_key="calc_section", max_rows=10, decimal_places=2):
     """
-    Render multiple calculation rows like Excel
+    Render multiple calculation rows like Excel with persistent storage
     """
+    # Initialize rows if not present
     if f"{section_key}_rows" not in st.session_state:
         st.session_state[f"{section_key}_rows"] = 1
+
+    # Initialize stored calculations if not present
+    if f"{section_key}_stored_calcs" not in st.session_state:
+        st.session_state[f"{section_key}_stored_calcs"] = {}
 
     st.markdown("### 📊 計算セクション (Excel-like Calculations)")
     st.markdown(f"<div style='color: #666; font-size: 12px;'>最大値: 1,000兆 | 小数点: {decimal_places}桁</div>", unsafe_allow_html=True)
@@ -227,17 +232,44 @@ def render_multi_calc_section(section_key="calc_section", max_rows=10, decimal_p
     for i in range(st.session_state[f"{section_key}_rows"]):
         st.markdown(f"**計算 {i+1}:**")
         result = render_calculation_row(f"{section_key}_row_{i}", decimal_places)
+
+        # Store the result in session state for persistence
+        if result is not None and not isinstance(result, str):
+            st.session_state[f"{section_key}_stored_calcs"][f"row_{i}"] = {
+                'formula': st.session_state.get(f"{section_key}_row_{i}_formula", ""),
+                'result': result
+            }
         results.append(result)
 
-    # Add new row button
-    col1, col2 = st.columns([1, 3])
+    # Control buttons
+    col1, col2, col3 = st.columns([1, 1, 2])
     with col1:
         if st.button("➕ 行を追加", key=f"{section_key}_add"):
             if st.session_state[f"{section_key}_rows"] < max_rows:
                 st.session_state[f"{section_key}_rows"] += 1
                 st.rerun()
 
-    # Sum of all results
+    with col2:
+        if st.button("🗑️ データ削除", key=f"{section_key}_delete", help="全ての計算データを削除"):
+            # Clear all calculation data
+            st.session_state[f"{section_key}_rows"] = 1
+            st.session_state[f"{section_key}_stored_calcs"] = {}
+            # Clear all formula inputs
+            for i in range(max_rows):
+                formula_key = f"{section_key}_row_{i}_formula"
+                if formula_key in st.session_state:
+                    del st.session_state[formula_key]
+            st.rerun()
+
+    # Display stored calculations summary
+    if st.session_state[f"{section_key}_stored_calcs"]:
+        st.markdown("---")
+        st.markdown("**💾 保存された計算:**")
+        for row_key, data in st.session_state[f"{section_key}_stored_calcs"].items():
+            if data['formula']:
+                st.markdown(f"• {data['formula']} = {format_result(data['result'], decimal_places)}")
+
+    # Sum of all results (including stored)
     valid_results = [r for r in results if r is not None and not isinstance(r, str)]
     if valid_results:
         total = sum(valid_results)
@@ -245,3 +277,105 @@ def render_multi_calc_section(section_key="calc_section", max_rows=10, decimal_p
         st.markdown(f"**合計: {format_result(total, decimal_places)}**")
 
     return results
+
+def render_excel_calc_widget(widget_key="excel_widget", show_in_sidebar=False, decimal_places=2):
+    """
+    Render a compact Excel-like calculation widget with persistent storage
+
+    Args:
+        widget_key: Unique key for this widget instance
+        show_in_sidebar: If True, render in sidebar
+        decimal_places: Number of decimal places for display
+
+    Returns:
+        The last calculated result or None
+    """
+    # Initialize widget state if not present
+    if f"{widget_key}_history" not in st.session_state:
+        st.session_state[f"{widget_key}_history"] = []
+
+    if f"{widget_key}_show" not in st.session_state:
+        st.session_state[f"{widget_key}_show"] = False
+
+    container = st.sidebar if show_in_sidebar else st.container()
+
+    with container:
+        # Toggle button for showing/hiding the calculator
+        col1, col2 = st.columns([3, 1])
+        with col1:
+            if st.button("🧮 Excel計算", key=f"{widget_key}_toggle",
+                        help="Excel形式の計算機を開く"):
+                st.session_state[f"{widget_key}_show"] = not st.session_state[f"{widget_key}_show"]
+                st.rerun()
+
+        with col2:
+            if st.session_state[f"{widget_key}_history"]:
+                if st.button("🗑️", key=f"{widget_key}_clear",
+                           help="計算履歴をクリア"):
+                    st.session_state[f"{widget_key}_history"] = []
+                    if f"{widget_key}_formula" in st.session_state:
+                        del st.session_state[f"{widget_key}_formula"]
+                    st.rerun()
+
+        # Show calculator if toggled
+        if st.session_state[f"{widget_key}_show"]:
+            st.markdown("---")
+            st.markdown("**📊 Excel形式計算**")
+            st.markdown("<div style='font-size: 11px; color: #666;'>例: (1000/200)*15 または 20000/12^(1/2)</div>",
+                       unsafe_allow_html=True)
+
+            # Input field
+            formula = st.text_input(
+                "計算式",
+                key=f"{widget_key}_formula",
+                placeholder="数式を入力してEnter",
+                label_visibility="collapsed"
+            )
+
+            # Calculate result
+            result = None
+            if formula:
+                result = safe_eval(formula)
+
+                if result is not None and not isinstance(result, str):
+                    # Display result
+                    formatted = format_result(result, decimal_places)
+                    st.markdown(
+                        f"<div style='padding: 10px; background: #e8f4f8; "
+                        f"border: 2px solid #5cb3cc; border-radius: 5px; "
+                        f"text-align: center; font-size: 18px; font-weight: bold;'>"
+                        f"= {formatted}</div>",
+                        unsafe_allow_html=True
+                    )
+
+                    # Add to history
+                    history_entry = (formula, result)
+                    if history_entry not in st.session_state[f"{widget_key}_history"]:
+                        st.session_state[f"{widget_key}_history"].append(history_entry)
+                        # Keep only last 10 calculations
+                        if len(st.session_state[f"{widget_key}_history"]) > 10:
+                            st.session_state[f"{widget_key}_history"].pop(0)
+
+                    # Copy button
+                    if st.button(f"📋 結果をコピー ({formatted})", key=f"{widget_key}_copy"):
+                        # Note: Clipboard functionality requires JavaScript
+                        st.success(f"コピー用: {result}")
+
+                elif isinstance(result, str):
+                    st.error(result)
+
+            # Show history
+            if st.session_state[f"{widget_key}_history"]:
+                st.markdown("**📜 計算履歴:**")
+                for i, (hist_formula, hist_result) in enumerate(reversed(st.session_state[f"{widget_key}_history"][-5:])):
+                    st.markdown(
+                        f"<div style='font-size: 12px; padding: 2px; color: #555;'>"
+                        f"{hist_formula} = {format_result(hist_result, decimal_places)}</div>",
+                        unsafe_allow_html=True
+                    )
+
+            st.markdown("---")
+
+            return result
+
+    return None
