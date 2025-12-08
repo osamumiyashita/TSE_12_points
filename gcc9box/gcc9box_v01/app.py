@@ -11,6 +11,25 @@ from database import ScenarioDatabase
 import datetime
 from ai_features import ai_scenario_analyzer
 
+# Helper function for formatting numbers with dynamic decimal places
+def format_number(value, decimal_places=2, use_comma=True):
+    """Format number with specified decimal places and optional comma separator"""
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return "0"
+
+    if decimal_places == 0:
+        formatted = f"{value:.0f}"
+    else:
+        formatted = f"{value:.{decimal_places}f}"
+
+    if use_comma:
+        # Add comma separators for thousands
+        parts = formatted.split('.')
+        parts[0] = f"{int(parts[0]):,}"
+        formatted = '.'.join(parts) if len(parts) > 1 else parts[0]
+
+    return formatted
+
 # Page Config
 st.set_page_config(
     page_title="EVA Projection & Waterfall Analysis",
@@ -131,7 +150,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # --- Helper Functions ---
-def format_number(val, unit_divisor=1):
+def format_number_old(val, unit_divisor=1):
     if pd.isna(val): return "-"
     return f"{val/unit_divisor:,.0f}"
 
@@ -139,26 +158,26 @@ def format_number(val, unit_divisor=1):
 def f_update_op_from_margin():
     rev = st.session_state.inputs['revenue']
     margin = st.session_state.inputs['op_margin']
-    st.session_state.inputs['op_profit'] = rev * margin / 100.0
+    st.session_state.inputs['op_profit'] = rev * margin
 
 def f_update_margin_from_op():
     rev = st.session_state.inputs['revenue']
     profit = st.session_state.inputs['op_profit']
     if rev != 0:
-        st.session_state.inputs['op_margin'] = (profit / rev) * 100.0
+        st.session_state.inputs['op_margin'] = profit / rev
     else:
         st.session_state.inputs['op_margin'] = 0.0
 
 def f_update_ic_from_ratio():
     rev = st.session_state.inputs['revenue']
     ratio = st.session_state.inputs['ic_ratio']
-    st.session_state.inputs['ic'] = rev * ratio / 100.0
+    st.session_state.inputs['ic'] = rev * ratio
 
 def f_update_ratio_from_ic():
     rev = st.session_state.inputs['revenue']
     ic = st.session_state.inputs['ic']
     if rev != 0:
-        st.session_state.inputs['ic_ratio'] = (ic / rev) * 100.0
+        st.session_state.inputs['ic_ratio'] = ic / rev
     else:
         st.session_state.inputs['ic_ratio'] = 0.0
 
@@ -166,9 +185,9 @@ def f_update_from_revenue():
     rev = st.session_state.inputs['revenue']
     margin = st.session_state.inputs['op_margin']
     ratio = st.session_state.inputs['ic_ratio']
-    
-    st.session_state.inputs['op_profit'] = rev * margin / 100.0
-    st.session_state.inputs['ic'] = rev * ratio / 100.0
+
+    st.session_state.inputs['op_profit'] = rev * margin
+    st.session_state.inputs['ic'] = rev * ratio
 
 # --- Callbacks for Bidirectional Adjustment (Table Mode Base Params) ---
 def update_op_from_margin():
@@ -211,19 +230,19 @@ if 'inputs' not in st.session_state:
     st.session_state.inputs = {
         'initial_year': '2025-03',
         'revenue': 100000000.0,
-        'growth_rate': 5.0,
+        'growth_rate': 0.05,  # 5% as 0.05
         'op_profit': 15000000.0,
-        'op_margin': 15.0, # Added margin
-        'margin_change': 0.5,
+        'op_margin': 0.15,  # 15% as 0.15
+        'margin_change': 0.005,  # 0.5% as 0.005
         'ic': 7000000.0,
-        'ic_ratio': 80.0,
-        'ic_ratio_change': -1.0,
-        'tax_rate': 30.0,
-        'wacc': 8.0,
+        'ic_ratio': 0.80,  # 80% as 0.80
+        'ic_ratio_change': -0.01,  # -1% as -0.01
+        'tax_rate': 0.30,  # 30% as 0.30
+        'wacc': 0.08,  # 8% as 0.08
         'share_index': 1000000.0,
         'market_cap': 500000000.0,
         'market_cap_date': datetime.date(2025, 11, 15),
-        'perpetual_growth': 2.0,
+        'perpetual_growth': 0.02,  # 2% as 0.02
         'book_value_equity': 100000000.0
     }
 
@@ -246,34 +265,24 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # Unit Selectors
-col_u1, col_u2 = st.columns(2)
-with col_u1:
-    st.markdown('<div class="unit-selector-box">💹 表示単位</div>', unsafe_allow_html=True)
-    display_unit = st.radio("Display Unit", ["百万円", "億円"], horizontal=True, label_visibility="collapsed")
-    
-with col_u2:
-    st.markdown('<div class="unit-selector-box">📝 入力単位</div>', unsafe_allow_html=True)
-    input_unit = st.radio("Input Unit", ["円", "千円", "百万円", "億円"], horizontal=True, label_visibility="collapsed")
+st.markdown('<div class="unit-selector-box">💹 表示単位 (Display Unit)</div>', unsafe_allow_html=True)
+display_unit = st.radio("Display Unit", ["円", "千円", "百万円", "億円"], horizontal=True, label_visibility="collapsed")
 
-# Input Unit Logic
-if input_unit == "円":
-    input_multiplier = 1
-    input_label = "円"
-elif input_unit == "千円":
-    input_multiplier = 1000
-    input_label = "千円"
-elif input_unit == "百万円":
-    input_multiplier = 1000000
-    input_label = "百万円"
-else:  # 億円
-    input_multiplier = 100000000
-    input_label = "億円"
+# Input is ALWAYS in 円 (base unit)
+input_multiplier = 1
+input_label = "円"
 
-# Unit Logic
-if display_unit == "百万円":
+# Display Unit Logic
+if display_unit == "円":
+    unit_divisor = 1
+    unit_label = "円"
+elif display_unit == "千円":
+    unit_divisor = 1000
+    unit_label = "千円"
+elif display_unit == "百万円":
     unit_divisor = 1000000
     unit_label = "百万円"
-else:
+else:  # 億円
     unit_divisor = 100000000
     unit_label = "億円"
 
@@ -292,7 +301,18 @@ def get_db():
 
 with st.sidebar:
     st.header("📂 モデル管理")
-    
+
+    # Decimal Places Selector
+    st.markdown("### 🔢 小数点表示設定")
+    decimal_places = st.selectbox(
+        "小数点桁数 (Decimal Places)",
+        options=[0, 1, 2, 3, 4],
+        index=2,  # Default to 2 decimal places
+        key="decimal_places",
+        help="数値表示の小数点以下の桁数を選択してください"
+    )
+    st.markdown("---")
+
     # Initialize DB
     db = get_db()
     scenarios_df = db.list_scenarios()
@@ -303,23 +323,23 @@ with st.sidebar:
     st.caption("※すべてリセットされます。")
     
     if reset_clicked:
-        # Reset Formula Mode Inputs
+        # Reset Formula Mode Inputs (percentages as decimals)
         st.session_state.inputs = {
             'initial_year': '2025-03',
             'revenue': 0.0,
-            'growth_rate': 0.0,
+            'growth_rate': 0.0,  # 0% as 0.0
             'op_profit': 0.0,
-            'op_margin': 0.0,
-            'margin_change': 0.0,
+            'op_margin': 0.0,  # 0% as 0.0
+            'margin_change': 0.0,  # 0pt as 0.0
             'ic': 0.0,
-            'ic_ratio': 0.0,
-            'ic_ratio_change': 0.0,
-            'tax_rate': 0.0,
-            'wacc': 0.0,
+            'ic_ratio': 0.0,  # 0% as 0.0
+            'ic_ratio_change': 0.0,  # 0pt as 0.0
+            'tax_rate': 0.0,  # 0% as 0.0
+            'wacc': 0.0,  # 0% as 0.0
             'share_index': 0.0,
             'market_cap': 0.0,
             'market_cap_date': datetime.date.today(),
-            'perpetual_growth': 0.0,
+            'perpetual_growth': 0.0,  # 0% as 0.0
             'book_value_equity': 0.0
         }
         
@@ -519,83 +539,118 @@ with tab_analysis:
         c1, c2, c3 = st.columns(3)
         
         with c1:
-            st.session_state.inputs['initial_year'] = st.text_input("1. 初期年度 (YYYY-MM)", value=st.session_state.inputs['initial_year'])
+            st.session_state.inputs['initial_year'] = st.text_input("1. 直前開示年度 (YYYY-MM)", value=st.session_state.inputs['initial_year'])
             st.caption("例: 2025-03")
-            
+
+            # Calculate 会社計画年度 (直前開示年度 + 1 year)
+            try:
+                from datetime import datetime
+                from dateutil.relativedelta import relativedelta
+                initial_date = datetime.strptime(st.session_state.inputs['initial_year'], "%Y-%m")
+                company_plan_date = initial_date + relativedelta(years=1)
+                company_plan_year = company_plan_date.strftime("%Y-%m")
+            except:
+                company_plan_year = st.session_state.inputs['initial_year']
+
             # Revenue -> Updates OP and IC
             displayed_revenue = st.number_input(
-                f"2. 初期売上高 ({input_label})", 
-                value=math.floor(st.session_state.inputs['revenue'] / input_multiplier), 
+                f"2. 会社計画売上高（円）FY{company_plan_year}",
+                value=math.floor(st.session_state.inputs['revenue'] / input_multiplier),
                 step=1, format="%d",
                 key="f_revenue"
             )
+            actual_value_in_display_unit = (displayed_revenue * input_multiplier) / unit_divisor
+            st.caption(f"= {format_number(actual_value_in_display_unit, decimal_places)} {unit_label}")
             st.session_state.inputs['revenue'] = displayed_revenue * input_multiplier
             # Trigger updates
             f_update_from_revenue()
-            
-            st.session_state.inputs['growth_rate'] = st.number_input("3. 平均売上高成長率 (%)", value=st.session_state.inputs['growth_rate'], step=0.1)
+
+            # Growth rate: input 0.05, display as "5%"
+            displayed_growth = st.number_input("3. 平均売上高成長率", value=st.session_state.inputs['growth_rate'], step=0.01, format="%.4f")
+            st.session_state.inputs['growth_rate'] = displayed_growth
+            st.caption("入力例: 5% → 0.05")
             
             # OP -> Updates Margin
             displayed_op = st.number_input(
-                f"4. 営業利益 ({input_label})", 
-                value=math.floor(st.session_state.inputs['op_profit'] / input_multiplier), 
+                f"4. 会社計画営業利益（円）FY{company_plan_year}",
+                value=math.floor(st.session_state.inputs['op_profit'] / input_multiplier),
                 step=1, format="%d",
                 key="f_op_profit"
             )
+            actual_op_in_display_unit = (displayed_op * input_multiplier) / unit_divisor
+            st.caption(f"= {format_number(actual_op_in_display_unit, decimal_places)} {unit_label}")
             st.session_state.inputs['op_profit'] = displayed_op * input_multiplier
             f_update_margin_from_op()
-            
-            # Margin -> Updates OP
-            st.session_state.inputs['op_margin'] = st.number_input(
-                "4.5 営業利益率 (%)", 
-                value=st.session_state.inputs['op_margin'], 
-                step=0.1,
-                key="f_op_margin",
-                on_change=f_update_op_from_margin
-            )
 
-            st.session_state.inputs['margin_change'] = st.number_input("5. 営業利益率変化 (pt/年)", value=st.session_state.inputs['margin_change'], step=0.1)
+            # Display calculated operating margin (read-only)
+            calculated_margin_pct = st.session_state.inputs['op_margin'] * 100.0
+            st.markdown(f"**営業利益率 (自動計算):** `{calculated_margin_pct:.2f}%`")
+
+            # Margin change: input 0.005, display as "0.5pt"
+            displayed_margin_chg = st.number_input("5. 営業利益率変化 (pt/年)", value=st.session_state.inputs['margin_change'], step=0.001, format="%.4f")
+            st.session_state.inputs['margin_change'] = displayed_margin_chg
+            st.caption("入力例: 0.5pt → 0.005")
 
         with c2:
             # IC -> Updates Ratio
             displayed_ic = st.number_input(
-                f"6. 期首投下資本 ({input_label})", 
-                value=math.floor(st.session_state.inputs['ic'] / input_multiplier), 
+                f"6. 期首投下資本 ({input_label})",
+                value=math.floor(st.session_state.inputs['ic'] / input_multiplier),
                 step=1, format="%d",
                 key="f_ic"
             )
+            actual_ic_in_display_unit = (displayed_ic * input_multiplier) / unit_divisor
+            st.caption(f"= {format_number(actual_ic_in_display_unit, decimal_places)} {unit_label}")
             st.session_state.inputs['ic'] = displayed_ic * input_multiplier
             f_update_ratio_from_ic()
             
             # Ratio -> Updates IC
-            st.session_state.inputs['ic_ratio'] = st.number_input(
-                "7. IC/S比率 (%)", 
-                value=st.session_state.inputs['ic_ratio'], 
-                step=0.1,
+            displayed_ic_ratio = st.number_input(
+                "7. IC/S比率",
+                value=st.session_state.inputs['ic_ratio'],
+                step=0.01,
+                format="%.4f",
                 key="f_ic_ratio",
                 on_change=f_update_ic_from_ratio
             )
-            
-            st.session_state.inputs['ic_ratio_change'] = st.number_input("8. IC/S比率変化 (pt/年)", value=st.session_state.inputs['ic_ratio_change'], step=0.1)
-            
-            st.session_state.inputs['tax_rate'] = st.number_input("9. 実効税率 (%)", value=st.session_state.inputs['tax_rate'], step=0.1)
-            
+            st.session_state.inputs['ic_ratio'] = displayed_ic_ratio
+            st.caption("入力例: 80% → 0.80")
+
+            # IC/S ratio change
+            displayed_ic_ratio_chg = st.number_input("8. IC/S比率変化 (pt/年)", value=st.session_state.inputs['ic_ratio_change'], step=0.001, format="%.4f")
+            st.session_state.inputs['ic_ratio_change'] = displayed_ic_ratio_chg
+            st.caption("入力例: -1pt → -0.01")
+
+            # Tax rate
+            displayed_tax = st.number_input("9. 実効税率", value=st.session_state.inputs['tax_rate'], step=0.01, format="%.4f")
+            st.session_state.inputs['tax_rate'] = displayed_tax
+            st.caption("入力例: 30% → 0.30")
+
             # WACC Input (Direct)
-            st.session_state.inputs['wacc'] = st.number_input("10. WACC (%)", value=st.session_state.inputs['wacc'], step=0.1)
-            st.caption("※ 詳細計算は下部で設定可能")
+            displayed_wacc = st.number_input("10. WACC", value=st.session_state.inputs['wacc'], step=0.01, format="%.4f")
+            st.session_state.inputs['wacc'] = displayed_wacc
+            st.caption("入力例: 8% → 0.08 | 詳細計算は下部で設定可能")
 
         with c3:
-            displayed_share_index = st.number_input(f"11. 発行株式指数 ({input_label})", value=math.floor(st.session_state.inputs['share_index'] / input_multiplier), step=1, format="%d")
+            displayed_share_index = st.number_input(f"11. 発行済株式数 (株)", value=math.floor(st.session_state.inputs['share_index'] / input_multiplier), step=1, format="%d")
+            st.caption(f"= {format_number(displayed_share_index, 0)} 株")
             st.session_state.inputs['share_index'] = displayed_share_index * input_multiplier
-            
+
             displayed_market_cap = st.number_input(f"12. 時価総額 ({input_label})", value=math.floor(st.session_state.inputs['market_cap'] / input_multiplier), step=1, format="%d")
+            actual_market_cap_in_display_unit = (displayed_market_cap * input_multiplier) / unit_divisor
+            st.caption(f"= {format_number(actual_market_cap_in_display_unit, decimal_places)} {unit_label}")
             st.session_state.inputs['market_cap'] = displayed_market_cap * input_multiplier
             
             st.session_state.inputs['market_cap_date'] = st.date_input("13. 時価総額計測日", value=st.session_state.inputs['market_cap_date'])
-            
-            st.session_state.inputs['perpetual_growth'] = st.number_input("14. 永久成長率 (%)", value=st.session_state.inputs['perpetual_growth'], step=0.1)
-            
+
+            # Perpetual growth rate
+            displayed_perp_growth = st.number_input("14. 永久成長率", value=st.session_state.inputs['perpetual_growth'], step=0.01, format="%.4f")
+            st.session_state.inputs['perpetual_growth'] = displayed_perp_growth
+            st.caption("入力例: 2% → 0.02")
+
             displayed_book_value = st.number_input(f"15. 株主資本簿価 ({input_label})", value=math.floor(st.session_state.inputs['book_value_equity'] / input_multiplier), step=1, format="%d")
+            actual_book_value_in_display_unit = (displayed_book_value * input_multiplier) / unit_divisor
+            st.caption(f"= {format_number(actual_book_value_in_display_unit, decimal_places)} {unit_label}")
             st.session_state.inputs['book_value_equity'] = displayed_book_value * input_multiplier
 
         st.markdown("---")
@@ -636,21 +691,26 @@ with tab_analysis:
             st.session_state.base_op_profit = displayed_op_profit * input_multiplier
             update_margin_from_op()
             
-            base_op_margin = st.number_input("初期営業利益率 (%) ", key="base_op_margin", step=0.1, on_change=update_op_from_margin)
-            
+            base_op_margin = st.number_input("初期営業利益率", key="base_op_margin", step=0.01, format="%.4f", on_change=update_op_from_margin)
+            st.caption("入力例: 10% → 0.10")
+
             displayed_ic = st.number_input(f"初期投下資本 ({input_label})", value=math.floor(st.session_state.get('base_invested_capital', 0.0) / input_multiplier), step=1, format="%d", key="base_invested_capital_display")
             st.session_state.base_invested_capital = displayed_ic * input_multiplier
             update_ratio_from_ic()
-            
-            base_ic_s_ratio = st.number_input("初期IC/S比率 (%)", key="base_ic_s_ratio", step=0.1, on_change=update_ic_from_ratio)
-            
-            base_perpetual_growth = st.number_input("永久成長率 (%)", value=1.0, step=0.1, key="base_perpetual_growth")
-            
+
+            base_ic_s_ratio = st.number_input("初期IC/S比率", key="base_ic_s_ratio", step=0.01, format="%.4f", on_change=update_ic_from_ratio)
+            st.caption("入力例: 80% → 0.80")
+
+            base_perpetual_growth = st.number_input("永久成長率", value=0.01, step=0.01, format="%.4f", key="base_perpetual_growth")
+            st.caption("入力例: 1% → 0.01")
+
             displayed_share_index = st.number_input(f"発行済株式数 ({input_label})", value=math.floor(st.session_state.get('base_share_index', 100.0) / input_multiplier), step=1, format="%d", key="base_share_index_display")
             st.session_state.base_share_index = displayed_share_index * input_multiplier
-            
-            base_tax_rate = st.number_input("実効税率 (%)", value=30.0, step=1.0, key="base_tax_rate")
-            base_wacc = st.number_input("WACC (%)", value=6.0, step=0.1, key="base_wacc")
+
+            base_tax_rate = st.number_input("実効税率", value=0.30, step=0.01, format="%.4f", key="base_tax_rate")
+            st.caption("入力例: 30% → 0.30")
+            base_wacc = st.number_input("WACC", value=0.06, step=0.01, format="%.4f", key="base_wacc")
+            st.caption("入力例: 6% → 0.06")
 
         # --- Table Input Settings ---
         st.markdown("### 2. 入力モード設定 (Input Mode)")
@@ -920,10 +980,12 @@ with tab_analysis:
         with mc1:
             w_debt = st.number_input("有利子負債 (円)", value=2000000000.0, step=1000000.0, format="%.0f")
         with mc2:
-            w_rp = st.number_input("リスクプレミアム (%)", value=6.0, step=0.1)
+            w_rp = st.number_input("リスクプレミアム", value=0.06, step=0.01, format="%.4f")
+            st.caption("入力例: 6% → 0.06")
         with mc3:
-            w_rfr = st.number_input("リスクフリーレート (%)", value=1.0, step=0.1)
-            
+            w_rfr = st.number_input("リスクフリーレート", value=0.01, step=0.01, format="%.4f")
+            st.caption("入力例: 1% → 0.01")
+
         if st.button("WACC計算 & 反映"):
             # Calculate WACC
             model = FinancialModel()
@@ -932,14 +994,14 @@ with tab_analysis:
                 'cor_items': [{'val': cor_val, 'weight': cor_w}],
                 'wacc_market_cap': st.session_state.inputs['market_cap'],
                 'wacc_debt': w_debt,
-                'tax_rate': st.session_state.inputs['tax_rate'] / 100.0,
-                'risk_premium': w_rp / 100.0,
-                'risk_free_rate': w_rfr / 100.0
+                'tax_rate': st.session_state.inputs['tax_rate'],  # Already decimal
+                'risk_premium': w_rp,  # Already decimal
+                'risk_free_rate': w_rfr  # Already decimal
             })
-            
-            new_wacc = wacc_res['wacc'] * 100
+
+            new_wacc = wacc_res['wacc']  # Keep as decimal
             st.session_state.inputs['wacc'] = new_wacc
-            st.success(f"WACCが計算されました: {new_wacc:.2f}% (再計算を実行してください)")
+            st.success(f"WACCが計算されました: {new_wacc*100:.2f}% (再計算を実行してください)")
             # Note: In Streamlit, we might need to rerun to update the form value visually if it's inside a form.
             # Since it's inside session_state, it should update on next render.
     
@@ -1002,14 +1064,14 @@ with tab_analysis:
         if input_mode == 'formula':
             # FORMULA MODE - Use existing calculation method
             calc_inputs = st.session_state.inputs.copy()
-            # Convert percentages to decimals
-            calc_inputs['growthRate'] = calc_inputs['growth_rate'] / 100.0
-            calc_inputs['marginChange'] = calc_inputs['margin_change'] / 100.0
-            calc_inputs['icRatio'] = calc_inputs['ic_ratio'] / 100.0
-            calc_inputs['icRatioChange'] = calc_inputs['ic_ratio_change'] / 100.0
-            calc_inputs['taxRate'] = calc_inputs['tax_rate'] / 100.0
-            calc_inputs['wacc'] = calc_inputs['wacc'] / 100.0
-            calc_inputs['perpetualGrowth'] = calc_inputs['perpetual_growth'] / 100.0
+            # Percentages are already stored as decimals (0.05 for 5%)
+            calc_inputs['growthRate'] = calc_inputs['growth_rate']
+            calc_inputs['marginChange'] = calc_inputs['margin_change']
+            calc_inputs['icRatio'] = calc_inputs['ic_ratio']
+            calc_inputs['icRatioChange'] = calc_inputs['ic_ratio_change']
+            calc_inputs['taxRate'] = calc_inputs['tax_rate']
+            calc_inputs['wacc'] = calc_inputs['wacc']
+            calc_inputs['perpetualGrowth'] = calc_inputs['perpetual_growth']
             
             # Map keys to match calculations.py expectation
             calc_inputs['year'] = calc_inputs['initial_year']
@@ -1033,10 +1095,10 @@ with tab_analysis:
                 'book_value_equity': base_book_value,
                 'market_cap': base_market_cap,
                 'market_cap_date': str(base_market_cap_date),
-                'perpetual_growth': base_perpetual_growth / 100.0,  # Convert to decimal
+                'perpetual_growth': base_perpetual_growth,  # Already decimal
                 'share_index': base_share_index,
-                'tax_rate': base_tax_rate / 100.0,  # Convert to decimal
-                'base_wacc': base_wacc / 100.0, # Convert to decimal
+                'tax_rate': base_tax_rate,  # Already decimal
+                'base_wacc': base_wacc,  # Already decimal
                 'profit_input_mode': profit_input_mode,
                 'ic_input_mode': ic_input_mode
             }
@@ -1087,7 +1149,7 @@ with tab_analysis:
             return f"""
             <div class="metric-card {css_class}">
                 <div class="metric-label">{label}</div>
-                <div class="metric-value">{format_number(value, unit_divisor)}</div>
+                <div class="metric-value">{format_number_old(value, unit_divisor)}</div>
                 <div class="metric-unit">{unit_label}</div>
             </div>
             """
@@ -1148,30 +1210,31 @@ with tab_analysis:
             marker={'color': '#1f4788', 'line': {'width': 0}},
             text=[f"{x1_val:,.0f}"],
             textposition='outside',
-            textfont={'size': 10, 'color': '#333'},
+            textfont={'size': 13, 'color': '#333'},
             hovertemplate='<b>X1: 株主資本簿価</b><br>¥%{y:,.0f}<extra></extra>',
             showlegend=False
         ))
         cumulative = x1_val
         
-        # X2: Excess Profit Value (stacked on X1)
+        # X2: Excess Profit Value (stacked on X1) - Show next year (2026.03)
         x2_val = summary['x2'] / unit_divisor
         traces.append(go.Bar(
-            x=[f"X2:超過利潤価値<br>FY{fiscal_year}.{fiscal_month}"],
+            x=[f"X2:超過利潤価値<br>FY{fiscal_year + 1}.{fiscal_month}"],
             y=[x2_val],
             base=[cumulative],
             marker={'color': '#28a745', 'line': {'width': 0}},
             text=[f"{x2_val:,.0f}"],
             textposition='outside',
-            textfont={'size': 10, 'color': '#333'},
+            textfont={'size': 13, 'color': '#333'},
             hovertemplate='<b>X2: 超過利潤価値</b><br>¥%{y:,.0f}<extra></extra>',
             showlegend=False
         ))
         cumulative += x2_val
         
         # X3-X12: Individual year growth values (each stacked)
+        # X2 is fiscal_year + 1, so X3 starts at fiscal_year + 2
         for i in range(10):
-            year_num = fiscal_year + i + 1
+            year_num = fiscal_year + i + 2
             growth_val = summary['x3_x12'][i] / unit_divisor if i < len(summary['x3_x12']) else 0
             traces.append(go.Bar(
                 x=[f"X{i+3}:{i+1}年<br>FY{year_num}.{fiscal_month}"],
@@ -1180,7 +1243,7 @@ with tab_analysis:
                 marker={'color': '#dc3545', 'line': {'width': 0}},
                 text=[f"{growth_val:,.0f}"],
                 textposition='outside',
-                textfont={'size': 10, 'color': '#333'},
+                textfont={'size': 13, 'color': '#333'},
                 hovertemplate=f'<b>X{i+3}: {i+1}年成長価値</b><br>¥%{{y:,.0f}}<extra></extra>',
                 showlegend=False
             ))
@@ -1196,7 +1259,7 @@ with tab_analysis:
                 marker={'color': '#dc3545', 'line': {'width': 0}},
                 text=[f"{x12p_val:,.0f}"],
                 textposition='outside',
-                textfont={'size': 10, 'color': '#333'},
+                textfont={'size': 13, 'color': '#333'},
                 hovertemplate='<b>X12\': 永久成長率価値</b><br>¥%{y:,.0f}<extra></extra>',
                 showlegend=False
             ))
