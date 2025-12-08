@@ -146,7 +146,183 @@ st.markdown("""
         background-color: #f8f9fa;
         border-radius: 5px;
     }
+
+    /* Zoom functionality */
+    .stApp {
+        transition: transform 0.2s ease;
+        transform-origin: top left;
+    }
+
+    /* Zoom indicator */
+    .zoom-indicator {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: rgba(30, 60, 114, 0.9);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 14px;
+        z-index: 9999;
+        display: none;
+        animation: fadeInOut 2s ease;
+    }
+
+    @keyframes fadeInOut {
+        0% { opacity: 0; }
+        20% { opacity: 1; }
+        80% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+
+    .zoom-controls {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        background: white;
+        border: 2px solid #1e3c72;
+        border-radius: 10px;
+        padding: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        z-index: 9998;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .zoom-btn {
+        background: #1e3c72;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 5px 10px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background 0.2s;
+    }
+
+    .zoom-btn:hover {
+        background: #2a5298;
+    }
+
+    .zoom-level {
+        font-size: 14px;
+        font-weight: bold;
+        color: #1e3c72;
+        min-width: 50px;
+        text-align: center;
+    }
 </style>
+
+<script>
+(function() {
+    let zoomLevel = 100;
+    const zoomStep = 10;
+    const minZoom = 50;
+    const maxZoom = 200;
+
+    function updateZoom(newZoom) {
+        zoomLevel = Math.max(minZoom, Math.min(maxZoom, newZoom));
+        const app = document.querySelector('.stApp');
+        if (app) {
+            app.style.transform = `scale(${zoomLevel / 100})`;
+
+            // Show zoom indicator
+            showZoomIndicator();
+
+            // Update zoom controls if they exist
+            const zoomLevelDisplay = document.querySelector('.zoom-level');
+            if (zoomLevelDisplay) {
+                zoomLevelDisplay.textContent = zoomLevel + '%';
+            }
+        }
+    }
+
+    function showZoomIndicator() {
+        let indicator = document.querySelector('.zoom-indicator');
+        if (!indicator) {
+            indicator = document.createElement('div');
+            indicator.className = 'zoom-indicator';
+            document.body.appendChild(indicator);
+        }
+        indicator.textContent = `ズーム: ${zoomLevel}%`;
+        indicator.style.display = 'block';
+
+        // Hide after 2 seconds
+        setTimeout(() => {
+            indicator.style.display = 'none';
+        }, 2000);
+    }
+
+    function createZoomControls() {
+        // Check if controls already exist
+        if (document.querySelector('.zoom-controls')) return;
+
+        const controls = document.createElement('div');
+        controls.className = 'zoom-controls';
+        controls.innerHTML = `
+            <button class="zoom-btn" onclick="zoomOut()">－</button>
+            <span class="zoom-level">100%</span>
+            <button class="zoom-btn" onclick="zoomIn()">＋</button>
+            <button class="zoom-btn" onclick="resetZoom()">リセット</button>
+        `;
+        document.body.appendChild(controls);
+    }
+
+    // Global functions for buttons
+    window.zoomIn = function() {
+        updateZoom(zoomLevel + zoomStep);
+    };
+
+    window.zoomOut = function() {
+        updateZoom(zoomLevel - zoomStep);
+    };
+
+    window.resetZoom = function() {
+        updateZoom(100);
+    };
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey || e.metaKey) {
+            if (e.key === '+' || e.key === '=') {
+                e.preventDefault();
+                updateZoom(zoomLevel + zoomStep);
+            } else if (e.key === '-' || e.key === '_') {
+                e.preventDefault();
+                updateZoom(zoomLevel - zoomStep);
+            } else if (e.key === '0') {
+                e.preventDefault();
+                updateZoom(100);
+            }
+        }
+    });
+
+    // Mouse wheel zoom with Ctrl
+    document.addEventListener('wheel', function(e) {
+        if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            if (e.deltaY < 0) {
+                updateZoom(zoomLevel + zoomStep);
+            } else {
+                updateZoom(zoomLevel - zoomStep);
+            }
+        }
+    }, { passive: false });
+
+    // Create controls when page loads
+    setTimeout(createZoomControls, 500);
+
+    // Re-create controls if they get removed (Streamlit reruns)
+    const observer = new MutationObserver(function() {
+        if (!document.querySelector('.zoom-controls')) {
+            setTimeout(createZoomControls, 100);
+        }
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 """, unsafe_allow_html=True)
 
 # --- Helper Functions ---
