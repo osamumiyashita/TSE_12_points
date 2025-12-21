@@ -18,7 +18,7 @@ from mcp.server import Server
 from mcp.server.stdio import stdio_server
 from mcp.types import (
     Tool, TextContent, ImageContent, EmbeddedResource,
-    LoggingLevel, CompletionRequest, CompletionResult
+    LoggingLevel
 )
 
 # AI client imports
@@ -52,8 +52,8 @@ class MultiAICoordinator:
             # Initialize Gemini
             if os.getenv("GOOGLE_API_KEY"):
                 genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
-                self.gemini_client = genai.GenerativeModel('gemini-pro')
-                logger.info("Gemini client initialized")
+                self.gemini_client = genai.GenerativeModel('gemini-3-pro-preview')
+                logger.info("Gemini 3 Pro client initialized")
             
             # Initialize OpenAI
             if os.getenv("OPENAI_API_KEY"):
