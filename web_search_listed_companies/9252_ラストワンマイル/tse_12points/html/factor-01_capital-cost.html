@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSE因子① 資本コストを投資家視点で捉える | 9252 ラストワンマイル</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #1a365d;
+            --primary-light: #3182ce;
+            --success: #38a169;
+            --warning: #d69e2e;
+            --danger: #e53e3e;
+            --gray-50: #f7fafc;
+            --gray-200: #e2e8f0;
+            --gray-700: #4a5568;
+            --constitutive: #3182ce;
+            --performative: #38a169;
+            --circulatory: #805ad5;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Noto Sans JP', sans-serif; background: var(--gray-50); color: var(--gray-700); line-height: 1.6; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+        /* Header */
+        .header { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 32px; border-radius: 12px; margin-bottom: 24px; }
+        .header h1 { font-size: 1.75rem; margin-bottom: 8px; }
+        .header-meta { display: flex; gap: 24px; font-size: 0.875rem; opacity: 0.9; margin-top: 16px; flex-wrap: wrap; }
+        .factor-badge { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 4px; background: var(--gray-200); padding: 4px; border-radius: 8px; margin-bottom: 24px; }
+        .tab { flex: 1; padding: 12px; border: none; background: transparent; border-radius: 6px; cursor: pointer; font-size: 0.875rem; transition: all 0.2s; }
+        .tab:hover { background: rgba(255,255,255,0.5); }
+        .tab.active { background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); font-weight: 600; }
+
+        /* Grid */
+        .grid { display: grid; gap: 24px; }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        @media (max-width: 1024px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+        /* Cards */
+        .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: hidden; }
+        .card-header { padding: 20px; border-bottom: 1px solid var(--gray-200); border-left: 4px solid var(--constitutive); }
+        .card-header h2 { font-size: 1.1rem; color: var(--primary); }
+        .card-body { padding: 20px; }
+
+        /* Score Display */
+        .score-display { text-align: center; padding: 32px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; border-radius: 12px; }
+        .score-value { font-size: 3rem; font-weight: bold; }
+        .score-max { font-size: 1.25rem; opacity: 0.8; }
+        .score-stars { font-size: 1.5rem; color: #ffc107; margin: 8px 0; }
+        .score-level { font-size: 1rem; }
+
+        /* Check Items */
+        .check-list { list-style: none; }
+        .check-item { display: flex; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--gray-50); }
+        .check-box { width: 24px; height: 24px; border: 2px solid var(--gray-200); border-radius: 4px; display: flex; align-items: center; justify-content: center; margin-right: 12px; flex-shrink: 0; font-size: 14px; cursor: pointer; }
+        .check-box.checked { background: var(--success); border-color: var(--success); color: white; }
+        .check-box.unchecked { border-color: var(--danger); color: var(--danger); }
+        .check-label { flex: 1; }
+        .check-points { font-weight: 600; color: var(--primary-light); margin-left: 12px; }
+
+        /* Actions */
+        .action-item { padding: 16px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid; }
+        .action-high { background: rgba(229,62,62,0.1); border-color: var(--danger); }
+        .action-medium { background: rgba(214,158,46,0.1); border-color: var(--warning); }
+        .action-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .priority-badge { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; }
+        .priority-high { background: var(--danger); color: white; }
+        .priority-medium { background: var(--warning); color: white; }
+        .stakeholder-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; background: rgba(128,90,213,0.1); color: #805ad5; }
+
+        /* Chart */
+        .chart-container { height: 250px; position: relative; }
+
+        /* Yoshida Cycle */
+        .yoshida-cycle { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: var(--gray-50); border-radius: 8px; margin-top: 16px; }
+        .yoshida-phase { text-align: center; padding: 12px; border-radius: 8px; flex: 1; margin: 0 4px; font-size: 0.875rem; }
+        .yoshida-active { background: var(--primary-light); color: white; }
+        .yoshida-completed { background: var(--success); color: white; }
+        .yoshida-pending { background: var(--gray-200); color: var(--gray-700); }
+        .yoshida-arrow { color: var(--gray-200); }
+
+        /* Data Table */
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        .data-table th, .data-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--gray-200); }
+        .data-table th { background: var(--gray-50); font-weight: 600; }
+
+        /* Footer */
+        .footer { text-align: center; padding: 24px; color: var(--gray-700); font-size: 0.875rem; margin-top: 32px; }
+
+        /* Hidden Views */
+        .view { display: none; }
+        .view.active { display: block; }
+
+        /* Buttons */
+        .btn { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.875rem; transition: all 0.2s; }
+        .btn-primary { background: var(--primary-light); color: white; }
+        .btn-primary:hover { background: var(--primary); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary-light); color: var(--primary-light); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="nav-bar" style="display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap;">
+            <a href="factor-01_capital-cost.html" class="nav-link active" style="padding: 8px 16px; background: var(--primary-light); border-radius: 6px; text-decoration: none; color: white; font-size: 0.875rem; border: 1px solid var(--primary-light);">Factor 1</a>
+            <a href="factor-02_multi-analysis.html" class="nav-link" style="padding: 8px 16px; background: white; border-radius: 6px; text-decoration: none; color: var(--gray-700); font-size: 0.875rem; border: 1px solid var(--gray-200);">Factor 2</a>
+            <a href="factor-03_balance-sheet.html" class="nav-link" style="padding: 8px 16px; background: white; border-radius: 6px; text-decoration: none; color: var(--gray-700); font-size: 0.875rem; border: 1px solid var(--gray-200);">Factor 3</a>
+            <a href="factor-04_target-setting.html" class="nav-link" style="padding: 8px 16px; background: white; border-radius: 6px; text-decoration: none; color: var(--gray-700); font-size: 0.875rem; border: 1px solid var(--gray-200);">Factor 4</a>
+            <a href="factor-05_capital-allocation.html" class="nav-link" style="padding: 8px 16px; background: white; border-radius: 6px; text-decoration: none; color: var(--gray-700); font-size: 0.875rem; border: 1px solid var(--gray-200);">Factor 5</a>
+            <a href="#" class="nav-link" style="padding: 8px 16px; background: white; border-radius: 6px; text-decoration: none; color: var(--gray-700); font-size: 0.875rem; border: 1px solid var(--gray-200);">Overview</a>
+        </nav>
+
+        <!-- Header -->
+        <header class="header">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div>
+                    <h1>因子① 資本コストを投資家視点で捉える</h1>
+                    <p>Capture capital cost from investor perspective</p>
+                </div>
+                <span class="factor-badge">Phase I: 構成機能</span>
+            </div>
+            <div class="header-meta">
+                <span>企業: 9252 ラストワンマイル</span>
+                <span>評価日: <span id="evalDate">2026-01-26</span></span>
+                <span>UUID: <span id="uuid">9252-F01-2026-01-26</span></span>
+            </div>
+        </header>
+
+        <!-- Stakeholder View Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-view="all" onclick="switchView('all')">全体ビュー</button>
+            <button class="tab" data-view="cfo" onclick="switchView('cfo')">CFOビュー</button>
+            <button class="tab" data-view="investor" onclick="switchView('investor')">投資家ビュー</button>
+            <button class="tab" data-view="jpr" onclick="switchView('jpr')">JPRビュー</button>
+        </div>
+
+        <!-- Main Content -->
+        <div id="view-all" class="view active">
+            <div class="grid grid-3">
+                <!-- Score Card -->
+                <div class="card">
+                    <div class="score-display">
+                        <div class="score-value" id="totalScore">0</div>
+                        <div class="score-max">/ <span id="maxScore">10</span>点</div>
+                        <div class="score-stars" id="stars">☆☆☆☆☆</div>
+                        <div class="score-level" id="ratingLevel">評価中...</div>
+                    </div>
+                    <div class="card-body">
+                        <h3 style="margin-bottom: 12px; color: var(--primary);">スコア内訳</h3>
+                        <div style="margin-bottom: 8px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.875rem;">
+                                <span>形式点</span>
+                                <span id="formatScore">0</span> / 5
+                            </div>
+                            <div style="height: 8px; background: var(--gray-200); border-radius: 4px; margin-top: 4px;">
+                                <div id="formatBar" style="height: 100%; background: var(--primary-light); border-radius: 4px; width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.875rem;">
+                                <span>質点</span>
+                                <span id="qualityScore">0</span> / 5
+                            </div>
+                            <div style="height: 8px; background: var(--gray-200); border-radius: 4px; margin-top: 4px;">
+                                <div id="qualityBar" style="height: 100%; background: var(--success); border-radius: 4px; width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Format Checks -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>形式点 (Format Points)</h2>
+                    </div>
+                    <div class="card-body">
+                        <ul class="check-list" id="formatChecks"></ul>
+                        <div style="text-align: right; margin-top: 12px; font-weight: 600;">
+                            小計: <span id="formatSubtotal">0</span> / 5点
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quality Checks -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>質点 (Quality Points)</h2>
+                    </div>
+                    <div class="card-body">
+                        <ul class="check-list" id="qualityChecks"></ul>
+                        <div style="text-align: right; margin-top: 12px; font-weight: 600;">
+                            小計: <span id="qualitySubtotal">0</span> / 5点
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions & Charts Row -->
+            <div class="grid grid-2" style="margin-top: 24px;">
+                <!-- Improvement Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>改善アクション</h2>
+                    </div>
+                    <div class="card-body" id="actionItems">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- WACC/ROIC Chart -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>資本コスト推移（目標）</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="waccChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Yoshida Cycle -->
+            <div class="card" style="margin-top: 24px;">
+                <div class="card-header" style="border-left-color: var(--circulatory);">
+                    <h2>吉田理論：構造→遂行サイクル</h2>
+                </div>
+                <div class="card-body">
+                    <div class="yoshida-cycle">
+                        <div class="yoshida-phase yoshida-active" id="phase-s0">
+                            <div style="font-weight: 600;">構造₀</div>
+                            <div style="font-size: 0.75rem;">現状把握</div>
+                        </div>
+                        <div class="yoshida-arrow">→</div>
+                        <div class="yoshida-phase yoshida-pending" id="phase-p1">
+                            <div style="font-weight: 600;">遂行₁</div>
+                            <div style="font-size: 0.75rem;">行動変革</div>
+                        </div>
+                        <div class="yoshida-arrow">→</div>
+                        <div class="yoshida-phase yoshida-pending" id="phase-s1">
+                            <div style="font-weight: 600;">構造₁</div>
+                            <div style="font-size: 0.75rem;">中間評価</div>
+                        </div>
+                        <div class="yoshida-arrow">→</div>
+                        <div class="yoshida-phase yoshida-pending" id="phase-p2">
+                            <div style="font-weight: 600;">遂行₂</div>
+                            <div style="font-size: 0.75rem;">高度化</div>
+                        </div>
+                        <div class="yoshida-arrow">→</div>
+                        <div class="yoshida-phase yoshida-pending" id="phase-s2">
+                            <div style="font-weight: 600;">構造₂</div>
+                            <div style="font-size: 0.75rem;">目標達成</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historical Data -->
+            <div class="card" style="margin-top: 24px;">
+                <div class="card-header">
+                    <h2>履歴・比較データ</h2>
+                </div>
+                <div class="card-body">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>評価日</th>
+                                <th>形式点</th>
+                                <th>質点</th>
+                                <th>合計</th>
+                                <th>変化</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTable">
+                            <tr>
+                                <td>2026-01-26</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- CFO View -->
+        <div id="view-cfo" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>市川CFO 専用ダッシュボード</h2>
+                </div>
+                <div class="card-body">
+                    <p>CFO向けの詳細な財務データと実行タスクが表示されます。</p>
+                    <div style="margin-top: 16px;" id="cfoTasks"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Investor View -->
+        <div id="view-investor" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>投資家向け情報</h2>
+                </div>
+                <div class="card-body">
+                    <p>投資家が参照できる公開IR情報です。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- JPR View -->
+        <div id="view-jpr" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>JPR コンサルティングビュー</h2>
+                </div>
+                <div class="card-body">
+                    <p>全データアクセス + 分析ツール</p>
+                    <div style="margin-top: 16px;">
+                        <button class="btn btn-primary" onclick="runAnalysis()">吉田理論分析を実行</button>
+                        <button class="btn btn-outline" onclick="generateReport()">レポート生成</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>TSE 12因子 IR改善管理システム | Powered by Claude Code + JPR</p>
+            <p style="font-size: 0.75rem; margin-top: 8px;">Last updated: <span id="lastUpdated"></span></p>
+        </footer>
+    </div>
+
+    <!-- Pure Function Module (Embedded for standalone operation) -->
+    <script type="module">
+    // ============================================================================
+    // PURE FUNCTIONS - TSE Factor 1
+    // ============================================================================
+
+    const FACTOR_1_CRITERIA = Object.freeze({
+        format: [
+            { id: 'F1-1', label: '株主資本コスト（CoE）の数値が開示', maxPoints: 2 },
+            { id: 'F1-2', label: 'WACC（加重平均資本コスト）が開示', maxPoints: 2 },
+            { id: 'F1-3', label: '資本コスト算出方法（CAPM等）が記載', maxPoints: 1 }
+        ],
+        quality: [
+            { id: 'Q1-1', label: '投資家視点での妥当性検証がある', maxPoints: 2 },
+            { id: 'Q1-2', label: '業界・同業他社との比較がある', maxPoints: 1 },
+            { id: 'Q1-3', label: '経年変化の分析がある', maxPoints: 1 },
+            { id: 'Q1-4', label: '今後の見通し・目標が示されている', maxPoints: 1 }
+        ]
+    });
+
+    // Pure function: Calculate format score
+    const calcFormatScore = (checks) =>
+        FACTOR_1_CRITERIA.format.reduce((t, c) => t + (checks[c.id] ? c.maxPoints : 0), 0);
+
+    // Pure function: Calculate quality score
+    const calcQualityScore = (checks) =>
+        FACTOR_1_CRITERIA.quality.reduce((t, c) => t + (checks[c.id] ? c.maxPoints : 0), 0);
+
+    // Pure function: Calculate percentage
+    const calcPercent = (score, max) => max > 0 ? Math.round((score / max) * 100) : 0;
+
+    // Pure function: Get rating
+    const getRating = (percent) => {
+        if (percent >= 80) return { level: '優秀', stars: 5, color: '#38a169' };
+        if (percent >= 60) return { level: '良好', stars: 4, color: '#3182ce' };
+        if (percent >= 40) return { level: '普通', stars: 3, color: '#d69e2e' };
+        if (percent >= 20) return { level: '要改善', stars: 2, color: '#dd6b20' };
+        return { level: '不十分', stars: 1, color: '#e53e3e' };
+    };
+
+    // Pure function: Generate star string
+    const genStars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+
+    // Pure function: Generate improvements
+    const genImprovements = (formatChecks, qualityChecks) => {
+        const items = [];
+        if (!formatChecks['F1-1']) items.push({ priority: 'high', id: 'F1-1', text: '株主資本コスト（CoE）の数値を決算説明資料に開示', stakeholder: '市川CFO' });
+        if (!formatChecks['F1-2']) items.push({ priority: 'high', id: 'F1-2', text: 'WACC（加重平均資本コスト）を算出し開示', stakeholder: '市川CFO' });
+        if (!formatChecks['F1-3']) items.push({ priority: 'medium', id: 'F1-3', text: '資本コスト算出方法（CAPM、β値等）を明記', stakeholder: '市川CFO' });
+        if (!qualityChecks['Q1-1']) items.push({ priority: 'high', id: 'Q1-1', text: '投資家サーベイで資本コスト期待を検証', stakeholder: 'JPR' });
+        if (!qualityChecks['Q1-2']) items.push({ priority: 'medium', id: 'Q1-2', text: '同業他社との資本コスト比較分析を実施', stakeholder: 'JPR' });
+        return items;
+    };
+
+    // ============================================================================
+    // STATE MANAGEMENT
+    // ============================================================================
+
+    let state = {
+        formatChecks: { 'F1-1': false, 'F1-2': false, 'F1-3': false },
+        qualityChecks: { 'Q1-1': false, 'Q1-2': false, 'Q1-3': false, 'Q1-4': false },
+        history: []
+    };
+
+    // Load from localStorage or API
+    const loadState = async () => {
+        const saved = localStorage.getItem('factor1_9252');
+        if (saved) {
+            state = JSON.parse(saved);
+        }
+        // TODO: Load from API/Database
+        // const response = await fetch('/api/evaluation/9252/factor/1');
+        // state = await response.json();
+    };
+
+    // Save to localStorage and API
+    const saveState = async () => {
+        localStorage.setItem('factor1_9252', JSON.stringify(state));
+        // TODO: Save to API/Database
+        // await fetch('/api/evaluation/9252/factor/1', { method: 'POST', body: JSON.stringify(state) });
+    };
+
+    // ============================================================================
+    // VIEW FUNCTIONS (Render UI from state)
+    // ============================================================================
+
+    const renderChecks = () => {
+        const formatList = document.getElementById('formatChecks');
+        const qualityList = document.getElementById('qualityChecks');
+
+        formatList.innerHTML = FACTOR_1_CRITERIA.format.map(c => `
+            <li class="check-item">
+                <div class="check-box ${state.formatChecks[c.id] ? 'checked' : 'unchecked'}"
+                     onclick="toggleCheck('format', '${c.id}')">
+                    ${state.formatChecks[c.id] ? '✓' : '✗'}
+                </div>
+                <span class="check-label">${c.id}: ${c.label}</span>
+                <span class="check-points">${state.formatChecks[c.id] ? c.maxPoints : 0}</span>
+            </li>
+        `).join('');
+
+        qualityList.innerHTML = FACTOR_1_CRITERIA.quality.map(c => `
+            <li class="check-item">
+                <div class="check-box ${state.qualityChecks[c.id] ? 'checked' : 'unchecked'}"
+                     onclick="toggleCheck('quality', '${c.id}')">
+                    ${state.qualityChecks[c.id] ? '✓' : '✗'}
+                </div>
+                <span class="check-label">${c.id}: ${c.label}</span>
+                <span class="check-points">${state.qualityChecks[c.id] ? c.maxPoints : 0}</span>
+            </li>
+        `).join('');
+    };
+
+    const renderScores = () => {
+        const formatScore = calcFormatScore(state.formatChecks);
+        const qualityScore = calcQualityScore(state.qualityChecks);
+        const total = formatScore + qualityScore;
+        const maxFormat = 5, maxQuality = 5, maxTotal = 10;
+        const percent = calcPercent(total, maxTotal);
+        const rating = getRating(percent);
+
+        document.getElementById('totalScore').textContent = total;
+        document.getElementById('maxScore').textContent = maxTotal;
+        document.getElementById('formatScore').textContent = formatScore;
+        document.getElementById('qualityScore').textContent = qualityScore;
+        document.getElementById('formatSubtotal').textContent = formatScore;
+        document.getElementById('qualitySubtotal').textContent = qualityScore;
+        document.getElementById('stars').textContent = genStars(rating.stars);
+        document.getElementById('ratingLevel').textContent = rating.level;
+        document.getElementById('formatBar').style.width = calcPercent(formatScore, maxFormat) + '%';
+        document.getElementById('qualityBar').style.width = calcPercent(qualityScore, maxQuality) + '%';
+    };
+
+    const renderActions = () => {
+        const improvements = genImprovements(state.formatChecks, state.qualityChecks);
+        const container = document.getElementById('actionItems');
+
+        if (improvements.length === 0) {
+            container.innerHTML = '<p style="color: var(--success); font-weight: 600;">✓ すべての項目がクリアされています！</p>';
+            return;
+        }
+
+        container.innerHTML = improvements.map(item => `
+            <div class="action-item action-${item.priority}">
+                <div class="action-header">
+                    <span class="priority-badge priority-${item.priority}">${item.priority === 'high' ? '高優先' : '中優先'}</span>
+                    <span class="stakeholder-badge">${item.stakeholder}</span>
+                </div>
+                <div>${item.text}</div>
+            </div>
+        `).join('');
+    };
+
+    const renderChart = () => {
+        const ctx = document.getElementById('waccChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['現在', 'Y1 Q2', 'Y1 Q4', 'Y2 Q2', 'Y2 Q4'],
+                datasets: [
+                    {
+                        label: 'WACC目標 (%)',
+                        data: [null, 8.5, 8.0, 7.5, 7.0],
+                        borderColor: '#e53e3e',
+                        borderDash: [5, 5],
+                        fill: false
+                    },
+                    {
+                        label: 'ROIC目標 (%)',
+                        data: [5.0, 6.0, 7.0, 8.0, 9.0],
+                        borderColor: '#38a169',
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' }
+                },
+                scales: {
+                    y: { beginAtZero: false, min: 4, max: 12 }
+                }
+            }
+        });
+    };
+
+    // ============================================================================
+    // EVENT HANDLERS
+    // ============================================================================
+
+    window.toggleCheck = (type, id) => {
+        if (type === 'format') {
+            state.formatChecks[id] = !state.formatChecks[id];
+        } else {
+            state.qualityChecks[id] = !state.qualityChecks[id];
+        }
+        saveState();
+        render();
+    };
+
+    window.switchView = (view) => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelector(`[data-view="${view}"]`).classList.add('active');
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(`view-${view}`).classList.add('active');
+    };
+
+    window.runAnalysis = () => {
+        alert('吉田理論分析を実行します... (Claude Agentと連携)');
+        // TODO: Call Claude agent via API
+    };
+
+    window.generateReport = () => {
+        alert('レポートを生成します... (PDF/HTML出力)');
+        // TODO: Generate report
+    };
+
+    // ============================================================================
+    // MAIN RENDER
+    // ============================================================================
+
+    const render = () => {
+        renderChecks();
+        renderScores();
+        renderActions();
+    };
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', async () => {
+        await loadState();
+        render();
+        renderChart();
+        document.getElementById('lastUpdated').textContent = new Date().toLocaleString('ja-JP');
+    });
+    </script>
+</body>
+</html>

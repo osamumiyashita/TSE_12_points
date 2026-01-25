@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSE 12因子 総合ダッシュボード | 9252 ラストワンマイル</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'Meiryo', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        /* Navigation */
+        .nav-bar {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-links a.phase1 { background: rgba(33, 150, 243, 0.3); color: #90caf9; }
+        .nav-links a.phase1:hover { background: #1565c0; color: white; }
+        .nav-links a.phase2 { background: rgba(76, 175, 80, 0.3); color: #a5d6a7; }
+        .nav-links a.phase2:hover { background: #2e7d32; color: white; }
+        .nav-links a.phase3 { background: rgba(156, 39, 176, 0.3); color: #ce93d8; }
+        .nav-links a.phase3:hover { background: #7b1fa2; color: white; }
+        .nav-links a.overview { background: linear-gradient(135deg, #ff9800, #f57c00); color: white; }
+        .nav-links a.active { box-shadow: 0 0 15px rgba(255, 152, 0, 0.5); }
+        .company-badge {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        /* Header */
+        .header {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ff9800, #ffc107);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header-subtitle {
+            color: rgba(255,255,255,0.7);
+            font-size: 16px;
+        }
+        /* Total Score Card */
+        .total-score-card {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            border-radius: 16px;
+            padding: 25px 40px;
+            text-align: center;
+            min-width: 250px;
+        }
+        .total-score-card .label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        .total-score-card .score {
+            font-size: 48px;
+            font-weight: bold;
+            line-height: 1;
+        }
+        .total-score-card .max {
+            font-size: 18px;
+            opacity: 0.8;
+        }
+        .total-score-card .grade {
+            margin-top: 10px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        /* Score Progress */
+        .score-progress {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+        }
+        .progress-bar-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .progress-bar {
+            flex: 1;
+            height: 24px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff9800, #ffc107);
+            border-radius: 12px;
+            transition: width 0.5s ease;
+        }
+        .progress-text {
+            font-size: 16px;
+            font-weight: 600;
+            min-width: 60px;
+        }
+        /* Phase Overview */
+        .phase-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .phase-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .phase-card.phase1 { border-top: 4px solid #2196f3; }
+        .phase-card.phase2 { border-top: 4px solid #4caf50; }
+        .phase-card.phase3 { border-top: 4px solid #9c27b0; }
+        .phase-card h2 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        .phase-card.phase1 h2 { color: #90caf9; }
+        .phase-card.phase2 h2 { color: #a5d6a7; }
+        .phase-card.phase3 h2 { color: #ce93d8; }
+        .phase-card .subtitle {
+            font-size: 13px;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 15px;
+        }
+        .phase-score {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .phase-score .value {
+            font-size: 36px;
+            font-weight: bold;
+        }
+        .phase-card.phase1 .phase-score .value { color: #2196f3; }
+        .phase-card.phase2 .phase-score .value { color: #4caf50; }
+        .phase-card.phase3 .phase-score .value { color: #9c27b0; }
+        .phase-score .max {
+            font-size: 16px;
+            color: rgba(255,255,255,0.5);
+        }
+        /* Factor List in Phase Card */
+        .factor-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .factor-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: inherit;
+        }
+        .factor-row:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateX(5px);
+        }
+        .factor-row .name {
+            font-size: 13px;
+        }
+        .factor-row .score-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .phase-card.phase1 .factor-row .score-badge { background: rgba(33, 150, 243, 0.3); color: #90caf9; }
+        .phase-card.phase2 .factor-row .score-badge { background: rgba(76, 175, 80, 0.3); color: #a5d6a7; }
+        .phase-card.phase3 .factor-row .score-badge { background: rgba(156, 39, 176, 0.3); color: #ce93d8; }
+        /* 12 Factor Grid */
+        .factor-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .factor-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .factor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .factor-card.phase1 { border-left: 4px solid #2196f3; }
+        .factor-card.phase2 { border-left: 4px solid #4caf50; }
+        .factor-card.phase3 { border-left: 4px solid #9c27b0; }
+        .factor-card .number {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            opacity: 0.7;
+        }
+        .factor-card .title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            min-height: 40px;
+        }
+        .factor-card .score-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .factor-card .score-value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .factor-card.phase1 .score-value { color: #2196f3; }
+        .factor-card.phase2 .score-value { color: #4caf50; }
+        .factor-card.phase3 .score-value { color: #9c27b0; }
+        .factor-card .score-max {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+        }
+        .factor-card .mini-progress {
+            width: 60px;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .factor-card.phase1 .mini-progress-fill { background: #2196f3; }
+        .factor-card.phase2 .mini-progress-fill { background: #4caf50; }
+        .factor-card.phase3 .mini-progress-fill { background: #9c27b0; }
+        .mini-progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        /* Yoshida Theory Section */
+        .yoshida-section {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .yoshida-section h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 20px;
+        }
+        .yoshida-cycle {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        .yoshida-phase {
+            padding: 20px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 15px;
+            text-align: center;
+            min-width: 180px;
+        }
+        .yoshida-phase.phase1 {
+            background: linear-gradient(135deg, rgba(33, 150, 243, 0.3), rgba(33, 150, 243, 0.1));
+            border: 2px solid #2196f3;
+            color: #90caf9;
+        }
+        .yoshida-phase.phase2 {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.3), rgba(76, 175, 80, 0.1));
+            border: 2px solid #4caf50;
+            color: #a5d6a7;
+        }
+        .yoshida-phase.phase3 {
+            background: linear-gradient(135deg, rgba(156, 39, 176, 0.3), rgba(156, 39, 176, 0.1));
+            border: 2px solid #9c27b0;
+            color: #ce93d8;
+        }
+        .yoshida-arrow {
+            font-size: 28px;
+            color: rgba(255,255,255,0.4);
+        }
+        .yoshida-description {
+            text-align: center;
+            margin-top: 25px;
+            color: rgba(255,255,255,0.7);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        /* Summary Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ffc107;
+            margin-bottom: 5px;
+        }
+        .stat-card .label {
+            font-size: 13px;
+            color: rgba(255,255,255,0.6);
+        }
+        /* Action Summary */
+        .action-summary {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .action-summary h2 {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        .priority-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        .priority-card {
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .priority-card.high {
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.3), rgba(244, 67, 54, 0.1));
+            border: 1px solid #f44336;
+        }
+        .priority-card.medium {
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.3), rgba(255, 152, 0, 0.1));
+            border: 1px solid #ff9800;
+        }
+        .priority-card.low {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.3), rgba(76, 175, 80, 0.1));
+            border: 1px solid #4caf50;
+        }
+        .priority-card .count {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .priority-card.high .count { color: #f44336; }
+        .priority-card.medium .count { color: #ff9800; }
+        .priority-card.low .count { color: #4caf50; }
+        .priority-card .label {
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+        }
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255,255,255,0.5);
+            font-size: 13px;
+        }
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .factor-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        @media (max-width: 900px) {
+            .phase-grid {
+                grid-template-columns: 1fr;
+            }
+            .factor-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 600px) {
+            .factor-grid {
+                grid-template-columns: 1fr;
+            }
+            .priority-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="nav-bar">
+            <div class="nav-links">
+                <a href="factor-01_capital-cost.html" class="phase1">F1</a>
+                <a href="factor-02_profitability.html" class="phase1">F2</a>
+                <a href="factor-03_balance-sheet.html" class="phase1">F3</a>
+                <a href="factor-04_target-setting.html" class="phase2">F4</a>
+                <a href="factor-05_capital-allocation.html" class="phase2">F5</a>
+                <a href="factor-06_wacc-reduction.html" class="phase2">F6</a>
+                <a href="factor-07_executive-comp.html" class="phase2">F7</a>
+                <a href="factor-08_long-term-vision.html" class="phase2">F8</a>
+                <a href="factor-09_board-involvement.html" class="phase3">F9</a>
+                <a href="factor-10_shareholder-approach.html" class="phase3">F10</a>
+                <a href="factor-11_dialogue-disclosure.html" class="phase3">F11</a>
+                <a href="factor-12_continuous-improve.html" class="phase3">F12</a>
+                <a href="overview-dashboard.html" class="overview active">総合</a>
+            </div>
+            <div class="company-badge">9252 ラストワンマイル</div>
+        </nav>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-top">
+                <div>
+                    <h1>TSE 12因子 総合ダッシュボード</h1>
+                    <p class="header-subtitle">資本コストや株価を意識した経営の実現に向けた対応 - 吉田理論に基づく12因子評価システム</p>
+                </div>
+                <div class="total-score-card">
+                    <div class="label">総合スコア</div>
+                    <div class="score">
+                        <span id="totalScore">0</span><span class="max">/120</span>
+                    </div>
+                    <div class="grade" id="gradeDisplay">-</div>
+                </div>
+            </div>
+            <div class="score-progress">
+                <div class="progress-bar-container">
+                    <span style="color: rgba(255,255,255,0.7);">達成率</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                    <span class="progress-text" id="progressText">0%</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Summary Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="value" id="checkedItems">0</div>
+                <div class="label">チェック済み項目</div>
+            </div>
+            <div class="stat-card">
+                <div class="value" id="totalItems">72</div>
+                <div class="label">総チェック項目数</div>
+            </div>
+            <div class="stat-card">
+                <div class="value" id="formatScore">0</div>
+                <div class="label">形式要件スコア</div>
+            </div>
+            <div class="stat-card">
+                <div class="value" id="qualityScore">0</div>
+                <div class="label">品質要件スコア</div>
+            </div>
+        </div>
+
+        <!-- Phase Overview -->
+        <div class="phase-grid">
+            <!-- Phase I -->
+            <div class="phase-card phase1">
+                <h2>Phase I: 構成機能</h2>
+                <p class="subtitle">Configuration Function - 現状把握と課題認識</p>
+                <div class="phase-score">
+                    <span class="value" id="phase1Score">0</span>
+                    <span class="max">/30点</span>
+                </div>
+                <div class="factor-list">
+                    <a href="factor-01_capital-cost.html" class="factor-row">
+                        <span class="name">F1 資本コストを把握する</span>
+                        <span class="score-badge" id="f1Score">0/10</span>
+                    </a>
+                    <a href="factor-02_profitability.html" class="factor-row">
+                        <span class="name">F2 収益性・成長性を把握する</span>
+                        <span class="score-badge" id="f2Score">0/10</span>
+                    </a>
+                    <a href="factor-03_balance-sheet.html" class="factor-row">
+                        <span class="name">F3 B/S効率性を意識する</span>
+                        <span class="score-badge" id="f3Score">0/10</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Phase II -->
+            <div class="phase-card phase2">
+                <h2>Phase II: 遂行機能</h2>
+                <p class="subtitle">Execution Function - 計画策定と施策実行</p>
+                <div class="phase-score">
+                    <span class="value" id="phase2Score">0</span>
+                    <span class="max">/50点</span>
+                </div>
+                <div class="factor-list">
+                    <a href="factor-04_target-setting.html" class="factor-row">
+                        <span class="name">F4 目標を設定する</span>
+                        <span class="score-badge" id="f4Score">0/10</span>
+                    </a>
+                    <a href="factor-05_capital-allocation.html" class="factor-row">
+                        <span class="name">F5 資本配分を意識した施策を実行</span>
+                        <span class="score-badge" id="f5Score">0/10</span>
+                    </a>
+                    <a href="factor-06_wacc-reduction.html" class="factor-row">
+                        <span class="name">F6 資本コスト低減を意識する</span>
+                        <span class="score-badge" id="f6Score">0/10</span>
+                    </a>
+                    <a href="factor-07_executive-comp.html" class="factor-row">
+                        <span class="name">F7 役員報酬を設計する</span>
+                        <span class="score-badge" id="f7Score">0/10</span>
+                    </a>
+                    <a href="factor-08_long-term-vision.html" class="factor-row">
+                        <span class="name">F8 長期ビジョンと連動させる</span>
+                        <span class="score-badge" id="f8Score">0/10</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Phase III -->
+            <div class="phase-card phase3">
+                <h2>Phase III: 循環機能</h2>
+                <p class="subtitle">Circulation Function - 対話と継続的改善</p>
+                <div class="phase-score">
+                    <span class="value" id="phase3Score">0</span>
+                    <span class="max">/40点</span>
+                </div>
+                <div class="factor-list">
+                    <a href="factor-09_board-involvement.html" class="factor-row">
+                        <span class="name">F9 経営陣・取締役会が関与する</span>
+                        <span class="score-badge" id="f9Score">0/10</span>
+                    </a>
+                    <a href="factor-10_shareholder-approach.html" class="factor-row">
+                        <span class="name">F10 株主属性に応じたアプローチ</span>
+                        <span class="score-badge" id="f10Score">0/10</span>
+                    </a>
+                    <a href="factor-11_dialogue-disclosure.html" class="factor-row">
+                        <span class="name">F11 対話状況を開示する</span>
+                        <span class="score-badge" id="f11Score">0/10</span>
+                    </a>
+                    <a href="factor-12_continuous-improve.html" class="factor-row">
+                        <span class="name">F12 継続的にブラッシュアップする</span>
+                        <span class="score-badge" id="f12Score">0/10</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 12 Factor Grid -->
+        <div class="factor-grid">
+            <a href="factor-01_capital-cost.html" class="factor-card phase1">
+                <div class="number">Factor 01 | Phase I</div>
+                <div class="title">資本コストを把握する</div>
+                <div class="score-display">
+                    <div>
+                        <span class="score-value" id="card1Score">0</span>
+                        <span class="score-max">/10</span>
+                    </div>
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill" id="card1Progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </a>
+            <a href="factor-02_profitability.html" class="factor-card phase1">
+                <div class="number">Factor 02 | Phase I</div>
+                <div class="title">収益性・成長性を把握する</div>
+                <div class="score-display">
+                    <div>
+                        <span class="score-value" id="card2Score">0</span>
+                        <span class="score-max">/10</span>
+                    </div>
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill" id="card2Progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </a>
+            <a href="factor-03_balance-sheet.html" class="factor-card phase1">
+                <div class="number">Factor 03 | Phase I</div>
+                <div class="title">B/S効率性を意識する</div>
+                <div class="score-display">
+                    <div>
+                        <span class="score-value" id="card3Score">0</span>
+                        <span class="score-max">/10</span>
+                    </div>
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill" id="card3Progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </a>
+            <a href="factor-04_target-setting.html" class="factor-card phase2">
+                <div class="number">Factor 04 | Phase II</div>
+                <div class="title">目標を設定する</div>
+                <div class="score-display">
+                    <div>
+                        <span class="score-value" id="card4Score">0</span>
+                        <span class="score-max">/10</span>
+                    </div>
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill" id="card4Progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </a>
+            <a href="factor-05_capital-allocation.html" class="factor-card phase2">
+                <div class="number">Factor 05 | Phase II</div>
+                <div class="title">資本配分を意識した施策を実行</div>
+                <div class="score-display">
+                    <div>
+                        <span class="score-value" id="card5Score">0</span>
+                        <span class="score-max">/10</span>
+                    </div>
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill" id="card5Progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </a>
+            <a href="factor-06_wacc-reduction.html" class="factor-card phase2">
+                <div class="number">Factor 06 | Phase II</div>
+                <div class="title">資本コスト低減を意識する</div>
+                <div class="score-display">
+                    <div>
+                        <span class="score-value" id="card6Score">0</span>
+                        <span class="score-max">/10</span>
+                    </div>
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill" id="card6Progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </a>
+            <a href="factor-07_executive-comp.html" class="factor-card phase2">
+                <div class="number">Factor 07 | Phase II</div>
+                <div class="title">役員報酬を設計する</div>
+                <div class="score-display">
+                    <div>
+                        <span class="score-value" id="card7Score">0</span>
+                        <span class="score-max">/10</span>
+                    </div>
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill" id="card7Progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </a>
+            <a href="factor-08_long-term-vision.html" class="factor-card phase2">
+                <div class="number">Factor 08 | Phase II</div>
+                <div class="title">長期ビジョンと連動させる</div>
+                <div class="score-display">
+                    <div>
+                        <span class="score-value" id="card8Score">0</span>
+                        <span class="score-max">/10</span>
+                    </div>
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill" id="card8Progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </a>
+            <a href="factor-09_board-involvement.html" class="factor-card phase3">
+                <div class="number">Factor 09 | Phase III</div>
+                <div class="title">経営陣・取締役会が関与する</div>
+                <div class="score-display">
+                    <div>
+                        <span class="score-value" id="card9Score">0</span>
+                        <span class="score-max">/10</span>
+                    </div>
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill" id="card9Progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </a>
+            <a href="factor-10_shareholder-approach.html" class="factor-card phase3">
+                <div class="number">Factor 10 | Phase III</div>
+                <div class="title">株主属性に応じたアプローチ</div>
+                <div class="score-display">
+                    <div>
+                        <span class="score-value" id="card10Score">0</span>
+                        <span class="score-max">/10</span>
+                    </div>
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill" id="card10Progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </a>
+            <a href="factor-11_dialogue-disclosure.html" class="factor-card phase3">
+                <div class="number">Factor 11 | Phase III</div>
+                <div class="title">対話状況を開示する</div>
+                <div class="score-display">
+                    <div>
+                        <span class="score-value" id="card11Score">0</span>
+                        <span class="score-max">/10</span>
+                    </div>
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill" id="card11Progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </a>
+            <a href="factor-12_continuous-improve.html" class="factor-card phase3">
+                <div class="number">Factor 12 | Phase III</div>
+                <div class="title">継続的にブラッシュアップする</div>
+                <div class="score-display">
+                    <div>
+                        <span class="score-value" id="card12Score">0</span>
+                        <span class="score-max">/10</span>
+                    </div>
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill" id="card12Progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Yoshida Theory Section -->
+        <div class="yoshida-section">
+            <h2>吉田理論に基づく価値創造サイクル</h2>
+            <div class="yoshida-cycle">
+                <div class="yoshida-phase phase1">
+                    <div style="font-size: 24px; margin-bottom: 8px;">構成機能</div>
+                    <div style="font-size: 12px; opacity: 0.8;">Configuration</div>
+                    <div style="font-size: 11px; margin-top: 5px;">F1-F3: 現状把握</div>
+                </div>
+                <span class="yoshida-arrow">→</span>
+                <div class="yoshida-phase phase2">
+                    <div style="font-size: 24px; margin-bottom: 8px;">遂行機能</div>
+                    <div style="font-size: 12px; opacity: 0.8;">Execution</div>
+                    <div style="font-size: 11px; margin-top: 5px;">F4-F8: 計画・実行</div>
+                </div>
+                <span class="yoshida-arrow">→</span>
+                <div class="yoshida-phase phase3">
+                    <div style="font-size: 24px; margin-bottom: 8px;">循環機能</div>
+                    <div style="font-size: 12px; opacity: 0.8;">Circulation</div>
+                    <div style="font-size: 11px; margin-top: 5px;">F9-F12: 対話・改善</div>
+                </div>
+                <span class="yoshida-arrow">↺</span>
+            </div>
+            <p class="yoshida-description">
+                構成機能で現状を正確に把握し、遂行機能で具体的な目標と施策を実行、<br>
+                循環機能で株主との対話を通じて継続的に改善を重ねる。<br>
+                この3つの機能が有機的に連携することで、持続的な企業価値向上を実現します。
+            </p>
+        </div>
+
+        <!-- Action Summary -->
+        <div class="action-summary">
+            <h2>アクションアイテム サマリー</h2>
+            <div class="priority-summary">
+                <div class="priority-card high">
+                    <div class="count">24</div>
+                    <div class="label">高優先度タスク</div>
+                </div>
+                <div class="priority-card medium">
+                    <div class="count">18</div>
+                    <div class="label">中優先度タスク</div>
+                </div>
+                <div class="priority-card low">
+                    <div class="count">12</div>
+                    <div class="label">低優先度タスク</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>TSE 12因子 IR改善管理システム | 9252 ラストワンマイル | Powered by 吉田理論</p>
+            <p style="margin-top: 5px;">J-Phoenix Research Co., Ltd. &copy; 2026</p>
+        </footer>
+    </div>
+
+    <script>
+        // Factor storage keys
+        const FACTOR_KEYS = [
+            'factor1_9252', 'factor2_9252', 'factor3_9252',
+            'factor4_9252', 'factor5_9252', 'factor6_9252',
+            'factor7_9252', 'factor8_9252', 'factor9_9252',
+            'factor10_9252', 'factor11_9252', 'factor12_9252'
+        ];
+
+        // Format check IDs per factor
+        const FORMAT_CHECKS = {
+            1: ['f1-1', 'f1-2', 'f1-3'],
+            2: ['f2-1', 'f2-2', 'f2-3'],
+            3: ['f3-1', 'f3-2', 'f3-3'],
+            4: ['f4-1', 'f4-2', 'f4-3'],
+            5: ['f5-1', 'f5-2', 'f5-3'],
+            6: ['f6-1', 'f6-2', 'f6-3'],
+            7: ['f7-1', 'f7-2', 'f7-3'],
+            8: ['f8-1', 'f8-2', 'f8-3'],
+            9: ['f9-1', 'f9-2', 'f9-3'],
+            10: ['f10-1', 'f10-2', 'f10-3'],
+            11: ['f11-1', 'f11-2', 'f11-3'],
+            12: ['f12-1', 'f12-2', 'f12-3']
+        };
+
+        // Quality check IDs per factor
+        const QUALITY_CHECKS = {
+            1: ['q1-1', 'q1-2', 'q1-3'],
+            2: ['q2-1', 'q2-2', 'q2-3'],
+            3: ['q3-1', 'q3-2', 'q3-3'],
+            4: ['q4-1', 'q4-2', 'q4-3'],
+            5: ['q5-1', 'q5-2', 'q5-3'],
+            6: ['q6-1', 'q6-2', 'q6-3'],
+            7: ['q7-1', 'q7-2', 'q7-3'],
+            8: ['q8-1', 'q8-2', 'q8-3'],
+            9: ['q9-1', 'q9-2', 'q9-3'],
+            10: ['q10-1', 'q10-2', 'q10-3'],
+            11: ['q11-1', 'q11-2', 'q11-3'],
+            12: ['q12-1', 'q12-2', 'q12-3']
+        };
+
+        // Scale 3 items to 5 points
+        function scaleTo5(count) {
+            if (count === 3) return 5;
+            if (count === 2) return 3;
+            if (count === 1) return 2;
+            return 0;
+        }
+
+        // Calculate factor score from localStorage
+        function getFactorScore(factorNum) {
+            const key = FACTOR_KEYS[factorNum - 1];
+            const saved = localStorage.getItem(key);
+            if (!saved) return { format: 0, quality: 0, total: 0, checked: 0 };
+
+            const state = JSON.parse(saved);
+
+            // Count format checks
+            let formatCount = 0;
+            FORMAT_CHECKS[factorNum].forEach(id => {
+                if (state[id]) formatCount++;
+            });
+
+            // Count quality checks
+            let qualityCount = 0;
+            QUALITY_CHECKS[factorNum].forEach(id => {
+                if (state[id]) qualityCount++;
+            });
+
+            const formatScore = scaleTo5(formatCount);
+            const qualityScore = scaleTo5(qualityCount);
+
+            return {
+                format: formatScore,
+                quality: qualityScore,
+                total: formatScore + qualityScore,
+                checked: formatCount + qualityCount
+            };
+        }
+
+        // Load all scores and update dashboard
+        function loadDashboard() {
+            let totalScore = 0;
+            let totalFormat = 0;
+            let totalQuality = 0;
+            let totalChecked = 0;
+            let phase1Score = 0;
+            let phase2Score = 0;
+            let phase3Score = 0;
+
+            for (let i = 1; i <= 12; i++) {
+                const score = getFactorScore(i);
+                totalScore += score.total;
+                totalFormat += score.format;
+                totalQuality += score.quality;
+                totalChecked += score.checked;
+
+                // Update individual factor displays
+                document.getElementById(`f${i}Score`).textContent = `${score.total}/10`;
+                document.getElementById(`card${i}Score`).textContent = score.total;
+                document.getElementById(`card${i}Progress`).style.width = `${score.total * 10}%`;
+
+                // Phase scores
+                if (i <= 3) phase1Score += score.total;
+                else if (i <= 8) phase2Score += score.total;
+                else phase3Score += score.total;
+            }
+
+            // Update totals
+            document.getElementById('totalScore').textContent = totalScore;
+            document.getElementById('formatScore').textContent = totalFormat;
+            document.getElementById('qualityScore').textContent = totalQuality;
+            document.getElementById('checkedItems').textContent = totalChecked;
+
+            // Update phase scores
+            document.getElementById('phase1Score').textContent = phase1Score;
+            document.getElementById('phase2Score').textContent = phase2Score;
+            document.getElementById('phase3Score').textContent = phase3Score;
+
+            // Update progress
+            const percentage = Math.round((totalScore / 120) * 100);
+            document.getElementById('progressFill').style.width = `${percentage}%`;
+            document.getElementById('progressText').textContent = `${percentage}%`;
+
+            // Update grade
+            let grade = 'D';
+            if (percentage >= 90) grade = 'S';
+            else if (percentage >= 80) grade = 'A';
+            else if (percentage >= 70) grade = 'B';
+            else if (percentage >= 60) grade = 'C';
+            else if (percentage >= 40) grade = 'D';
+            else grade = 'E';
+
+            document.getElementById('gradeDisplay').textContent = `Grade: ${grade}`;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+
+        // Auto-refresh every 5 seconds to catch updates from other pages
+        setInterval(loadDashboard, 5000);
+    </script>
+</body>
+</html>

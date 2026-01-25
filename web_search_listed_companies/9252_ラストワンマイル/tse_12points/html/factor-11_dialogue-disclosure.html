@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSE因子⑪ 対話状況を開示する | 9252 ラストワンマイル</title>
+    <style>
+        :root { --primary: #1a365d; --primary-light: #3182ce; --success: #38a169; --warning: #d69e2e; --danger: #e53e3e; --gray-50: #f7fafc; --gray-200: #e2e8f0; --gray-700: #4a5568; --circulatory: #805ad5; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Noto Sans JP', sans-serif; background: var(--gray-50); color: var(--gray-700); line-height: 1.6; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+        .header { background: linear-gradient(135deg, var(--circulatory), #6b46c1); color: white; padding: 32px; border-radius: 12px; margin-bottom: 24px; }
+        .header h1 { font-size: 1.75rem; margin-bottom: 8px; }
+        .header-meta { display: flex; gap: 24px; font-size: 0.875rem; opacity: 0.9; margin-top: 16px; flex-wrap: wrap; }
+        .factor-badge { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; }
+        .nav-bar { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+        .nav-link { padding: 8px 16px; background: white; border-radius: 6px; text-decoration: none; color: var(--gray-700); font-size: 0.875rem; border: 1px solid var(--gray-200); }
+        .nav-link.active { background: var(--circulatory); color: white; border-color: var(--circulatory); }
+        .grid { display: grid; gap: 24px; }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        @media (max-width: 1024px) { .grid-3 { grid-template-columns: 1fr; } }
+        .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: hidden; }
+        .card-header { padding: 20px; border-bottom: 1px solid var(--gray-200); border-left: 4px solid var(--circulatory); }
+        .card-header h2 { font-size: 1.1rem; color: var(--primary); }
+        .card-body { padding: 20px; }
+        .score-display { text-align: center; padding: 32px; background: linear-gradient(135deg, var(--circulatory), #6b46c1); color: white; border-radius: 12px; }
+        .score-value { font-size: 3rem; font-weight: bold; }
+        .score-stars { font-size: 1.5rem; color: #ffc107; margin: 8px 0; }
+        .check-list { list-style: none; }
+        .check-item { display: flex; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--gray-50); }
+        .check-box { width: 24px; height: 24px; border: 2px solid var(--gray-200); border-radius: 4px; display: flex; align-items: center; justify-content: center; margin-right: 12px; cursor: pointer; }
+        .check-box.checked { background: var(--success); border-color: var(--success); color: white; }
+        .check-box.unchecked { border-color: var(--danger); color: var(--danger); }
+        .check-points { font-weight: 600; color: var(--circulatory); margin-left: 12px; }
+        .action-item { padding: 16px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid; }
+        .action-high { background: rgba(229,62,62,0.1); border-color: var(--danger); }
+        .action-medium { background: rgba(214,158,46,0.1); border-color: var(--warning); }
+        .action-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .priority-badge { font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+        .priority-high { background: var(--danger); color: white; }
+        .priority-medium { background: var(--warning); color: white; }
+        .stakeholder-badge { padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; background: rgba(128,90,213,0.1); color: #805ad5; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        .data-table th, .data-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--gray-200); }
+        .data-table th { background: var(--gray-50); font-weight: 600; }
+        .yoshida-cycle { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: var(--gray-50); border-radius: 8px; }
+        .yoshida-phase { text-align: center; padding: 12px; border-radius: 8px; flex: 1; margin: 0 4px; font-size: 0.875rem; }
+        .yoshida-active { background: var(--circulatory); color: white; }
+        .yoshida-completed { background: var(--success); color: white; }
+        .yoshida-pending { background: var(--gray-200); }
+        .footer { text-align: center; padding: 24px; color: var(--gray-700); font-size: 0.875rem; margin-top: 32px; }
+        .view { display: none; }
+        .view.active { display: block; }
+        .tabs { display: flex; gap: 4px; background: var(--gray-200); padding: 4px; border-radius: 8px; margin-bottom: 24px; }
+        .tab { flex: 1; padding: 12px; border: none; background: transparent; border-radius: 6px; cursor: pointer; font-size: 0.875rem; }
+        .tab.active { background: white; font-weight: 600; }
+        .metrics-grid { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
+        .metric-box { text-align: center; padding: 20px; background: var(--gray-50); border-radius: 8px; min-width: 140px; }
+        .metric-value { font-size: 2rem; font-weight: bold; color: var(--primary); }
+        .metric-label { font-size: 0.75rem; color: var(--gray-700); margin-top: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav-bar">
+            <a href="factor-01_capital-cost.html" class="nav-link">F1</a>
+            <a href="factor-02_multi-analysis.html" class="nav-link">F2</a>
+            <a href="factor-03_balance-sheet.html" class="nav-link">F3</a>
+            <a href="factor-04_target-setting.html" class="nav-link">F4</a>
+            <a href="factor-05_capital-allocation.html" class="nav-link">F5</a>
+            <a href="factor-06_wacc-reduction.html" class="nav-link">F6</a>
+            <a href="factor-07_executive-comp.html" class="nav-link">F7</a>
+            <a href="factor-08_long-term-vision.html" class="nav-link">F8</a>
+            <a href="factor-09_board-involvement.html" class="nav-link">F9</a>
+            <a href="factor-10_shareholder-approach.html" class="nav-link">F10</a>
+            <a href="factor-11_dialogue-disclosure.html" class="nav-link active">F11</a>
+            <a href="factor-12_continuous-improve.html" class="nav-link">F12</a>
+            <a href="overview-dashboard.html" class="nav-link">総合</a>
+        </nav>
+
+        <header class="header">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div>
+                    <h1>因子⑪: 対話状況を開示する</h1>
+                    <p>IR活動実績、対話内容のフィードバック、経営への反映</p>
+                </div>
+                <span class="factor-badge">Phase III: 循環機能</span>
+            </div>
+            <div class="header-meta">
+                <span>証券コード: 9252 ラストワンマイル</span>
+                <span>評価日: <span id="evalDate">2026-01-26</span></span>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchView('all')">全体像</button>
+            <button class="tab" onclick="switchView('cfo')">CFO視点</button>
+            <button class="tab" onclick="switchView('investor')">投資家視点</button>
+        </div>
+
+        <div id="view-all" class="view active">
+            <!-- Dialogue Metrics -->
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card-header"><h2>対話活動実績（年間）</h2></div>
+                <div class="card-body">
+                    <div class="metrics-grid">
+                        <div class="metric-box">
+                            <div class="metric-value">4回</div>
+                            <div class="metric-label">決算説明会</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-value">120件</div>
+                            <div class="metric-label">1on1ミーティング</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-value">3回</div>
+                            <div class="metric-label">スモールミーティング</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-value">2回</div>
+                            <div class="metric-label">海外IRロードショー</div>
+                        </div>
+                    </div>
+                    <table class="data-table" style="margin-top: 20px;">
+                        <tr><th>対話テーマ</th><th>投資家の関心</th><th>経営への反映</th></tr>
+                        <tr><td>資本効率（ROIC）</td><td>高</td><td>目標値設定・開示</td></tr>
+                        <tr><td>株主還元</td><td>高</td><td>配当性向引上げ検討</td></tr>
+                        <tr><td>成長戦略</td><td>中</td><td>中計説明強化</td></tr>
+                        <tr><td>ESG/サステナビリティ</td><td>中</td><td>開示拡充予定</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="grid grid-3">
+                <div class="card">
+                    <div class="score-display">
+                        <div class="score-value" id="totalScore">0</div>
+                        <div style="opacity:0.8">/ 10</div>
+                        <div class="score-stars" id="stars">☆☆☆☆☆</div>
+                        <div id="ratingLevel">評価中...</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2>形式点</h2></div>
+                    <div class="card-body">
+                        <ul class="check-list" id="formatChecks"></ul>
+                        <div style="text-align: right; margin-top: 12px;">小計: <span id="formatSubtotal">0</span>/5</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2>質点</h2></div>
+                    <div class="card-body">
+                        <ul class="check-list" id="qualityChecks"></ul>
+                        <div style="text-align: right; margin-top: 12px;">小計: <span id="qualitySubtotal">0</span>/5</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 24px;">
+                <div class="card-header"><h2>改善アクション</h2></div>
+                <div class="card-body" id="actionItems"></div>
+            </div>
+
+            <div class="card" style="margin-top: 24px;">
+                <div class="card-header"><h2>吉田理論: 機能分類</h2></div>
+                <div class="card-body">
+                    <div class="yoshida-cycle">
+                        <div class="yoshida-phase yoshida-completed">構成機能<br><small>①②③ ✓</small></div>
+                        <div style="color: var(--gray-200);">→</div>
+                        <div class="yoshida-phase yoshida-completed">遂行機能<br><small>④⑤⑥⑦⑧ ✓</small></div>
+                        <div style="color: var(--gray-200);">→</div>
+                        <div class="yoshida-phase yoshida-active">循環機能<br><small>⑨⑩⑪⑫</small></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-cfo" class="view">
+            <div class="card"><div class="card-header"><h2>CFO ダッシュボード</h2></div>
+            <div class="card-body">
+                <div class="action-item action-high"><strong>1. 対話実績の開示</strong><p style="font-size:0.875rem;margin-top:8px;">年間の1on1件数、説明会回数等を統合報告書に開示</p></div>
+                <div class="action-item action-medium"><strong>2. 投資家フィードバックの活用</strong><p style="font-size:0.875rem;margin-top:8px;">対話で得た意見を取締役会に報告、経営に反映</p></div>
+            </div></div>
+        </div>
+
+        <div id="view-investor" class="view">
+            <div class="card"><div class="card-header"><h2>投資家向け分析</h2></div>
+            <div class="card-body"><p>対話状況の透明性を評価します。IR活動の実績開示、投資家からのフィードバックの経営への反映が重要です。</p></div></div>
+        </div>
+
+        <footer class="footer">TSE 12因子 IR改善管理システム | Last updated: <span id="lastUpdated"></span></footer>
+    </div>
+
+    <script type="module">
+    const CRITERIA = {
+        format: [
+            { id: 'F11-1', label: 'IR活動実績（件数・頻度）を開示', maxPoints: 2 },
+            { id: 'F11-2', label: '対話の主要テーマを開示', maxPoints: 2 },
+            { id: 'F11-3', label: '投資家からのフィードバックを説明', maxPoints: 1 }
+        ],
+        quality: [
+            { id: 'Q11-1', label: '対話内容を取締役会に報告', maxPoints: 2 },
+            { id: 'Q11-2', label: '投資家意見を経営に反映', maxPoints: 2 },
+            { id: 'Q11-3', label: '対話の改善PDCAを回している', maxPoints: 1 }
+        ]
+    };
+    let state = { formatChecks: {}, qualityChecks: {} };
+    CRITERIA.format.forEach(c => state.formatChecks[c.id] = false);
+    CRITERIA.quality.forEach(c => state.qualityChecks[c.id] = false);
+
+    const calcScore = (checks, criteria) => criteria.reduce((t, c) => t + (checks[c.id] ? c.maxPoints : 0), 0);
+    const genStars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+    const getRating = (p) => p >= 80 ? {l:'卓越',s:5} : p >= 60 ? {l:'良好',s:4} : p >= 40 ? {l:'標準',s:3} : p >= 20 ? {l:'要改善',s:2} : {l:'未着手',s:1};
+
+    const genImprovements = () => {
+        const items = [];
+        if (!state.formatChecks['F11-1']) items.push({p:'high',text:'年間IR活動実績（説明会4回、1on1 120件等）を統合報告書に開示',s:'IR担当'});
+        if (!state.formatChecks['F11-2']) items.push({p:'high',text:'対話の主要テーマ（資本効率、株主還元、成長戦略等）を開示',s:'IR担当'});
+        if (!state.formatChecks['F11-3']) items.push({p:'medium',text:'投資家からの主要なフィードバック内容を説明',s:'市川CFO'});
+        if (!state.qualityChecks['Q11-1']) items.push({p:'high',text:'四半期ごとに投資家対話の状況を取締役会に報告',s:'市川CFO'});
+        if (!state.qualityChecks['Q11-2']) items.push({p:'high',text:'投資家からの意見（資本効率向上等）を経営施策に反映',s:'渡辺CEO'});
+        if (!state.qualityChecks['Q11-3']) items.push({p:'medium',text:'対話活動のPDCAサイクル（計画→実行→評価→改善）を確立',s:'IR担当'});
+        return items;
+    };
+
+    const render = () => {
+        const fs = calcScore(state.formatChecks, CRITERIA.format);
+        const qs = calcScore(state.qualityChecks, CRITERIA.quality);
+        const total = fs + qs;
+        const rating = getRating(total * 10);
+        document.getElementById('totalScore').textContent = total;
+        document.getElementById('stars').textContent = genStars(rating.s);
+        document.getElementById('ratingLevel').textContent = rating.l;
+        document.getElementById('formatSubtotal').textContent = fs;
+        document.getElementById('qualitySubtotal').textContent = qs;
+
+        document.getElementById('formatChecks').innerHTML = CRITERIA.format.map(c => `
+            <li class="check-item"><div class="check-box ${state.formatChecks[c.id]?'checked':'unchecked'}" onclick="toggle('format','${c.id}')">${state.formatChecks[c.id]?'✓':'✗'}</div><span style="flex:1">${c.label}</span><span class="check-points">${state.formatChecks[c.id]?c.maxPoints:0}点</span></li>
+        `).join('');
+        document.getElementById('qualityChecks').innerHTML = CRITERIA.quality.map(c => `
+            <li class="check-item"><div class="check-box ${state.qualityChecks[c.id]?'checked':'unchecked'}" onclick="toggle('quality','${c.id}')">${state.qualityChecks[c.id]?'✓':'✗'}</div><span style="flex:1">${c.label}</span><span class="check-points">${state.qualityChecks[c.id]?c.maxPoints:0}点</span></li>
+        `).join('');
+
+        const imps = genImprovements();
+        document.getElementById('actionItems').innerHTML = imps.length === 0 ? '<p style="color:var(--success)">全項目達成済み ✓</p>' :
+            imps.map(i => `<div class="action-item action-${i.p}"><div class="action-header"><span class="priority-badge priority-${i.p}">${i.p==='high'?'高':'中'}</span><span class="stakeholder-badge">${i.s}</span></div><div>${i.text}</div></div>`).join('');
+    };
+
+    window.toggle = (type, id) => { state[type+'Checks'][id] = !state[type+'Checks'][id]; localStorage.setItem('factor11_9252', JSON.stringify(state)); render(); };
+    window.switchView = (v) => { document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); event.target.classList.add('active'); document.querySelectorAll('.view').forEach(x=>x.classList.remove('active')); document.getElementById('view-'+v).classList.add('active'); };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const saved = localStorage.getItem('factor11_9252');
+        if (saved) state = JSON.parse(saved);
+        render();
+        document.getElementById('lastUpdated').textContent = new Date().toLocaleString('ja-JP');
+    });
+    </script>
+</body>
+</html>

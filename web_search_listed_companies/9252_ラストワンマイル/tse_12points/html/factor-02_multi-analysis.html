@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSE因子② 多面的に分析・評価する | 9252 ラストワンマイル</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #1a365d;
+            --primary-light: #3182ce;
+            --success: #38a169;
+            --warning: #d69e2e;
+            --danger: #e53e3e;
+            --gray-50: #f7fafc;
+            --gray-100: #edf2f7;
+            --gray-200: #e2e8f0;
+            --gray-700: #4a5568;
+            --constitutive: #3182ce;
+            --performative: #38a169;
+            --circulatory: #805ad5;
+            --eva-positive: #38a169;
+            --eva-negative: #e53e3e;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Noto Sans JP', sans-serif; background: var(--gray-50); color: var(--gray-700); line-height: 1.6; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+        /* Header */
+        .header { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 32px; border-radius: 12px; margin-bottom: 24px; }
+        .header h1 { font-size: 1.75rem; margin-bottom: 8px; }
+        .header-meta { display: flex; gap: 24px; font-size: 0.875rem; opacity: 0.9; margin-top: 16px; flex-wrap: wrap; }
+        .factor-badge { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; }
+
+        /* Navigation */
+        .nav-bar { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+        .nav-link { padding: 8px 16px; background: white; border-radius: 6px; text-decoration: none; color: var(--gray-700); font-size: 0.875rem; border: 1px solid var(--gray-200); }
+        .nav-link:hover { border-color: var(--primary-light); color: var(--primary-light); }
+        .nav-link.active { background: var(--primary-light); color: white; border-color: var(--primary-light); }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 4px; background: var(--gray-200); padding: 4px; border-radius: 8px; margin-bottom: 24px; }
+        .tab { flex: 1; padding: 12px; border: none; background: transparent; border-radius: 6px; cursor: pointer; font-size: 0.875rem; transition: all 0.2s; }
+        .tab:hover { background: rgba(255,255,255,0.5); }
+        .tab.active { background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); font-weight: 600; }
+
+        /* Grid */
+        .grid { display: grid; gap: 24px; }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        @media (max-width: 1024px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+        /* Cards */
+        .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: hidden; }
+        .card-header { padding: 20px; border-bottom: 1px solid var(--gray-200); border-left: 4px solid var(--constitutive); }
+        .card-header.performative { border-left-color: var(--performative); }
+        .card-header.circulatory { border-left-color: var(--circulatory); }
+        .card-header h2 { font-size: 1.1rem; color: var(--primary); }
+        .card-body { padding: 20px; }
+
+        /* Score Display */
+        .score-display { text-align: center; padding: 32px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; border-radius: 12px; }
+        .score-value { font-size: 3rem; font-weight: bold; }
+        .score-max { font-size: 1.25rem; opacity: 0.8; }
+        .score-stars { font-size: 1.5rem; color: #ffc107; margin: 8px 0; }
+        .score-level { font-size: 1rem; }
+
+        /* Check Items */
+        .check-list { list-style: none; }
+        .check-item { display: flex; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--gray-50); }
+        .check-box { width: 24px; height: 24px; border: 2px solid var(--gray-200); border-radius: 4px; display: flex; align-items: center; justify-content: center; margin-right: 12px; flex-shrink: 0; font-size: 14px; cursor: pointer; }
+        .check-box.checked { background: var(--success); border-color: var(--success); color: white; }
+        .check-box.unchecked { border-color: var(--danger); color: var(--danger); }
+        .check-label { flex: 1; }
+        .check-points { font-weight: 600; color: var(--primary-light); margin-left: 12px; }
+
+        /* Actions */
+        .action-item { padding: 16px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid; }
+        .action-high { background: rgba(229,62,62,0.1); border-color: var(--danger); }
+        .action-medium { background: rgba(214,158,46,0.1); border-color: var(--warning); }
+        .action-low { background: rgba(49,130,206,0.1); border-color: var(--primary-light); }
+        .action-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .priority-badge { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; }
+        .priority-high { background: var(--danger); color: white; }
+        .priority-medium { background: var(--warning); color: white; }
+        .priority-low { background: var(--primary-light); color: white; }
+        .stakeholder-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; background: rgba(128,90,213,0.1); color: #805ad5; }
+
+        /* Chart */
+        .chart-container { height: 300px; position: relative; }
+
+        /* Formula Display */
+        .formula-box { background: var(--gray-100); border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+        .formula-title { font-weight: 600; color: var(--primary); margin-bottom: 8px; font-size: 0.875rem; }
+        .formula-text { font-family: 'Courier New', monospace; font-size: 1rem; color: var(--gray-700); background: white; padding: 12px; border-radius: 4px; border-left: 4px solid var(--primary-light); }
+        .formula-components { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+        .formula-component { padding: 4px 12px; background: white; border-radius: 16px; font-size: 0.75rem; border: 1px solid var(--gray-200); }
+
+        /* ROIC Tree */
+        .roic-tree { padding: 20px; background: var(--gray-50); border-radius: 8px; }
+        .tree-level { display: flex; justify-content: center; margin-bottom: 16px; }
+        .tree-node { background: white; border: 2px solid var(--primary-light); border-radius: 8px; padding: 12px 20px; text-align: center; min-width: 140px; position: relative; }
+        .tree-node-label { font-weight: 600; color: var(--primary); font-size: 0.875rem; }
+        .tree-node-value { font-size: 1.25rem; color: var(--gray-700); margin-top: 4px; }
+        .tree-node.highlight { background: var(--primary-light); border-color: var(--primary); }
+        .tree-node.highlight .tree-node-label, .tree-node.highlight .tree-node-value { color: white; }
+        .tree-connector { display: flex; justify-content: center; margin-bottom: 16px; }
+        .tree-branch { width: 2px; height: 20px; background: var(--gray-200); }
+        .tree-horizontal { display: flex; align-items: flex-start; }
+        .tree-h-line { height: 2px; background: var(--gray-200); flex: 1; margin-top: 10px; }
+
+        /* EVA Calculator */
+        .eva-result { text-align: center; padding: 24px; border-radius: 8px; margin-top: 16px; }
+        .eva-positive { background: rgba(56,161,105,0.1); border: 2px solid var(--eva-positive); }
+        .eva-negative { background: rgba(229,62,62,0.1); border: 2px solid var(--eva-negative); }
+        .eva-value { font-size: 2rem; font-weight: bold; }
+        .eva-label { font-size: 0.875rem; margin-top: 8px; }
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; font-size: 0.875rem; margin-bottom: 4px; color: var(--gray-700); }
+        .input-group input { width: 100%; padding: 10px; border: 1px solid var(--gray-200); border-radius: 6px; font-size: 1rem; }
+        .input-group input:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(49,130,206,0.1); }
+        .input-suffix { font-size: 0.75rem; color: var(--gray-700); margin-top: 4px; }
+
+        /* Data Table */
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        .data-table th, .data-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--gray-200); }
+        .data-table th { background: var(--gray-50); font-weight: 600; }
+        .data-table tr:hover { background: var(--gray-50); }
+        .trend-up { color: var(--success); }
+        .trend-down { color: var(--danger); }
+
+        /* Yoshida Cycle */
+        .yoshida-cycle { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: var(--gray-50); border-radius: 8px; margin-top: 16px; }
+        .yoshida-phase { text-align: center; padding: 12px; border-radius: 8px; flex: 1; margin: 0 4px; font-size: 0.875rem; }
+        .yoshida-active { background: var(--primary-light); color: white; }
+        .yoshida-completed { background: var(--success); color: white; }
+        .yoshida-pending { background: var(--gray-200); color: var(--gray-700); }
+        .yoshida-arrow { color: var(--gray-200); }
+
+        /* Footer */
+        .footer { text-align: center; padding: 24px; color: var(--gray-700); font-size: 0.875rem; margin-top: 32px; }
+
+        /* Hidden Views */
+        .view { display: none; }
+        .view.active { display: block; }
+
+        /* Buttons */
+        .btn { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.875rem; transition: all 0.2s; }
+        .btn-primary { background: var(--primary-light); color: white; }
+        .btn-primary:hover { background: var(--primary); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary-light); color: var(--primary-light); }
+
+        /* Segment Table */
+        .segment-row { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--gray-100); }
+        .segment-name { flex: 2; font-weight: 500; }
+        .segment-metric { flex: 1; text-align: right; }
+        .segment-bar { flex: 2; padding: 0 16px; }
+        .segment-bar-inner { height: 8px; border-radius: 4px; background: var(--primary-light); }
+
+        /* 価値創造額 Rectangle Visualization */
+        .value-rect-container {
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        .value-rect-wrapper {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            border: 2px solid var(--gray-200);
+            border-radius: 4px;
+            overflow: visible;
+            margin-bottom: 40px;
+        }
+        .base-rect {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: var(--gray-100);
+            border-top: 2px dashed var(--gray-200);
+        }
+        .investor-base { background: rgba(49, 130, 206, 0.1); }
+        .manager-base { background: rgba(128, 90, 213, 0.1); }
+
+        .value-rect {
+            position: absolute;
+            bottom: 60%;
+            left: 0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            border-radius: 4px 4px 0 0;
+        }
+        .investor-value.positive {
+            background: linear-gradient(180deg, rgba(56, 161, 105, 0.3), rgba(56, 161, 105, 0.1));
+            border: 2px solid var(--success);
+            border-bottom: none;
+        }
+        .investor-value.negative {
+            background: linear-gradient(180deg, rgba(229, 62, 62, 0.1), rgba(229, 62, 62, 0.3));
+            border: 2px solid var(--danger);
+            border-top: none;
+            bottom: auto;
+            top: 40%;
+            border-radius: 0 0 4px 4px;
+        }
+        .manager-value.positive {
+            background: linear-gradient(180deg, rgba(56, 161, 105, 0.3), rgba(56, 161, 105, 0.1));
+            border: 2px solid var(--success);
+            border-bottom: none;
+        }
+        .manager-value.negative {
+            background: linear-gradient(180deg, rgba(229, 62, 62, 0.1), rgba(229, 62, 62, 0.3));
+            border: 2px solid var(--danger);
+            border-top: none;
+            bottom: auto;
+            top: 40%;
+            border-radius: 0 0 4px 4px;
+        }
+
+        .rect-label-left {
+            position: absolute;
+            left: -120px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            font-size: 0.7rem;
+            color: var(--gray-700);
+            width: 110px;
+            text-align: right;
+        }
+        .rect-label-left span:last-child {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        .rect-label-inside {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 8px;
+        }
+        .rect-label-inside span:first-child {
+            font-size: 0.7rem;
+            font-weight: normal;
+            color: var(--gray-700);
+        }
+        .rect-label-bottom {
+            position: absolute;
+            bottom: -35px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--gray-700);
+            padding: 0 8px;
+        }
+        .rect-label-bottom span:last-child {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .rect-legend {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+        }
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+        }
+
+        /* Value Creation Result Box */
+        .value-result {
+            text-align: center;
+            padding: 24px;
+            border-radius: 8px;
+            margin-top: 16px;
+        }
+        .value-positive {
+            background: rgba(56,161,105,0.1);
+            border: 2px solid var(--success);
+        }
+        .value-negative {
+            background: rgba(229,62,62,0.1);
+            border: 2px solid var(--danger);
+        }
+        .value-amount {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        .value-label {
+            font-size: 0.875rem;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="nav-bar">
+            <a href="factor-01_capital-cost.html" class="nav-link">Factor 1</a>
+            <a href="factor-02_multi-analysis.html" class="nav-link active">Factor 2</a>
+            <a href="factor-03_balance-sheet.html" class="nav-link">Factor 3</a>
+            <a href="factor-04_target-setting.html" class="nav-link">Factor 4</a>
+            <a href="factor-05_capital-allocation.html" class="nav-link">Factor 5</a>
+            <a href="#" class="nav-link">Overview</a>
+        </nav>
+
+        <!-- Header -->
+        <header class="header">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div>
+                    <h1>Factor 2: Multi-dimensional Analysis</h1>
+                    <p>ROIC/WACC decomposition, segment analysis, and value creation measurement</p>
+                </div>
+                <span class="factor-badge">Phase I: </span>
+            </div>
+            <div class="header-meta">
+                <span>: 9252 </span>
+                <span>: <span id="evalDate">2026-01-26</span></span>
+                <span>UUID: <span id="uuid">9252-F02-2026-01-26</span></span>
+            </div>
+        </header>
+
+        <!-- Stakeholder View Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-view="all" onclick="switchView('all')"></button>
+            <button class="tab" data-view="cfo" onclick="switchView('cfo')">CFO</button>
+            <button class="tab" data-view="investor" onclick="switchView('investor')"></button>
+            <button class="tab" data-view="jpr" onclick="switchView('jpr')">JPR</button>
+        </div>
+
+        <!-- Main Content: All View -->
+        <div id="view-all" class="view active">
+            <!-- 価値創造額 Rectangle Visualizations -->
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card-header circulatory">
+                    <h2>価値創造額の可視化 (Value Creation Visualization)</h2>
+                </div>
+                <div class="card-body">
+                    <div class="grid grid-2" style="gap: 32px;">
+                        <!-- 投資家目線 Rectangle -->
+                        <div class="formula-box">
+                            <div class="formula-title">投資家目線 (Investor Perspective)</div>
+                            <div class="formula-text" style="margin-bottom: 16px;">
+                                価値創造額 = 投下資本 × WACC × (ROIC/WACC - 1)
+                            </div>
+                            <div class="value-rect-container">
+                                <div class="value-rect-wrapper">
+                                    <!-- Base rectangle (Invested Capital × WACC) -->
+                                    <div class="base-rect investor-base">
+                                        <div class="rect-label-left">
+                                            <span>WACC</span>
+                                            <span id="inv-wacc-display">7.0%</span>
+                                        </div>
+                                    </div>
+                                    <!-- Value creation portion -->
+                                    <div class="value-rect investor-value" id="inv-value-rect">
+                                        <div class="rect-label-inside">
+                                            <span>価値創造額</span>
+                                            <span id="inv-value-display">-100百万円</span>
+                                        </div>
+                                        <div class="rect-label-left">
+                                            <span>WACC×(ROIC/WACC-1)</span>
+                                            <span id="inv-spread-display">-2.0%</span>
+                                        </div>
+                                    </div>
+                                    <div class="rect-label-bottom">
+                                        <span>横幅 = 投下資本</span>
+                                        <span id="inv-ic-display">5,000百万円</span>
+                                    </div>
+                                </div>
+                                <div class="rect-legend">
+                                    <div class="legend-item">
+                                        <div class="legend-color" style="background: #38a169;"></div>
+                                        <span>価値創造 (ROIC > WACC)</span>
+                                    </div>
+                                    <div class="legend-item">
+                                        <div class="legend-color" style="background: #e53e3e;"></div>
+                                        <span>価値破壊 (ROIC < WACC)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="formula-components">
+                                <span class="formula-component">投下資本</span>
+                                <span class="formula-component">WACC</span>
+                                <span class="formula-component">ROIC/WACC比率</span>
+                            </div>
+                        </div>
+
+                        <!-- 経営者目線 Rectangle -->
+                        <div class="formula-box">
+                            <div class="formula-title">経営者目線 (Manager Perspective)</div>
+                            <div class="formula-text" style="margin-bottom: 16px;">
+                                価値創造額 = 売上高 × (NOPATマージン - WACC × 投下資本売上高比)
+                            </div>
+                            <div class="value-rect-container">
+                                <div class="value-rect-wrapper">
+                                    <!-- Base rectangle (Revenue × WACC×IC/Rev) -->
+                                    <div class="base-rect manager-base">
+                                        <div class="rect-label-left">
+                                            <span>WACC×IC/売上</span>
+                                            <span id="mgr-wacc-ic-display">3.5%</span>
+                                        </div>
+                                    </div>
+                                    <!-- Value creation portion -->
+                                    <div class="value-rect manager-value" id="mgr-value-rect">
+                                        <div class="rect-label-inside">
+                                            <span>価値創造額</span>
+                                            <span id="mgr-value-display">+50百万円</span>
+                                        </div>
+                                        <div class="rect-label-left">
+                                            <span>高さ = スプレッド</span>
+                                            <span id="mgr-spread-display">0.5%</span>
+                                        </div>
+                                    </div>
+                                    <div class="rect-label-bottom">
+                                        <span>横幅 = 売上高</span>
+                                        <span id="mgr-rev-display">10,000百万円</span>
+                                    </div>
+                                </div>
+                                <div class="rect-legend">
+                                    <div class="legend-item">
+                                        <span style="font-size: 0.75rem;">NOPATマージン: <strong id="mgr-nopat-display">4.0%</strong></span>
+                                    </div>
+                                    <div class="legend-item">
+                                        <span style="font-size: 0.75rem;">投下資本売上高比: <strong id="mgr-ic-rev-display">50%</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="formula-components">
+                                <span class="formula-component">売上高</span>
+                                <span class="formula-component">NOPATマージン</span>
+                                <span class="formula-component">WACC</span>
+                                <span class="formula-component">投下資本売上高比</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-3">
+                <!-- Score Card -->
+                <div class="card">
+                    <div class="score-display">
+                        <div class="score-value" id="totalScore">0</div>
+                        <div class="score-max">/ <span id="maxScore">10</span></div>
+                        <div class="score-stars" id="stars"></div>
+                        <div class="score-level" id="ratingLevel">...</div>
+                    </div>
+                    <div class="card-body">
+                        <h3 style="margin-bottom: 12px; color: var(--primary);"></h3>
+                        <div style="margin-bottom: 8px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.875rem;">
+                                <span></span>
+                                <span id="formatScore">0</span> / 5
+                            </div>
+                            <div style="height: 8px; background: var(--gray-200); border-radius: 4px; margin-top: 4px;">
+                                <div id="formatBar" style="height: 100%; background: var(--primary-light); border-radius: 4px; width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.875rem;">
+                                <span></span>
+                                <span id="qualityScore">0</span> / 5
+                            </div>
+                            <div style="height: 8px; background: var(--gray-200); border-radius: 4px; margin-top: 4px;">
+                                <div id="qualityBar" style="height: 100%; background: var(--success); border-radius: 4px; width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Format Checks -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2> (Format Points)</h2>
+                    </div>
+                    <div class="card-body">
+                        <ul class="check-list" id="formatChecks"></ul>
+                        <div style="text-align: right; margin-top: 12px; font-weight: 600;">
+                            : <span id="formatSubtotal">0</span> / 5
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quality Checks -->
+                <div class="card">
+                    <div class="card-header performative">
+                        <h2> (Quality Points)</h2>
+                    </div>
+                    <div class="card-body">
+                        <ul class="check-list" id="qualityChecks"></ul>
+                        <div style="text-align: right; margin-top: 12px; font-weight: 600;">
+                            : <span id="qualitySubtotal">0</span> / 5
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROIC Tree & EVA Calculator Row -->
+            <div class="grid grid-2" style="margin-top: 24px;">
+                <!-- ROIC Tree Decomposition -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>ROIC (DuPont Analysis)</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="roic-tree">
+                            <!-- Level 0: ROIC -->
+                            <div class="tree-level">
+                                <div class="tree-node highlight">
+                                    <div class="tree-node-label">ROIC</div>
+                                    <div class="tree-node-value" id="roic-value">5.0%</div>
+                                </div>
+                            </div>
+                            <div class="tree-connector">
+                                <div class="tree-branch"></div>
+                            </div>
+                            <!-- Level 1: NOPAT Margin x IC Turnover -->
+                            <div class="tree-level" style="gap: 40px;">
+                                <div class="tree-node">
+                                    <div class="tree-node-label">NOPAT</div>
+                                    <div class="tree-node-value" id="nopat-margin">4.0%</div>
+                                </div>
+                                <div style="font-size: 1.5rem; padding-top: 12px;">x</div>
+                                <div class="tree-node">
+                                    <div class="tree-node-label"></div>
+                                    <div class="tree-node-value" id="ic-turnover">1.25x</div>
+                                </div>
+                            </div>
+                            <div class="tree-connector">
+                                <div class="tree-horizontal">
+                                    <div class="tree-h-line"></div>
+                                    <div class="tree-h-line"></div>
+                                </div>
+                            </div>
+                            <!-- Level 2: Detailed breakdown -->
+                            <div class="tree-level" style="gap: 16px; flex-wrap: wrap;">
+                                <div class="tree-node" style="min-width: 100px;">
+                                    <div class="tree-node-label"></div>
+                                    <div class="tree-node-value">35%</div>
+                                </div>
+                                <div class="tree-node" style="min-width: 100px;">
+                                    <div class="tree-node-label"></div>
+                                    <div class="tree-node-value">31%</div>
+                                </div>
+                                <div class="tree-node" style="min-width: 100px;">
+                                    <div class="tree-node-label"></div>
+                                    <div class="tree-node-value">0.8x</div>
+                                </div>
+                                <div class="tree-node" style="min-width: 100px;">
+                                    <div class="tree-node-label"></div>
+                                    <div class="tree-node-value">0.45x</div>
+                                </div>
+                            </div>
+                        </div>
+                        <p style="font-size: 0.75rem; color: var(--gray-700); margin-top: 12px; text-align: center;">
+                            ROIC = NOPAT /  = (NOPAT / ) x ( / )
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 価値創造額 Calculator -->
+                <div class="card">
+                    <div class="card-header performative">
+                        <h2>価値創造額シミュレーター</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="grid grid-2" style="gap: 16px;">
+                            <div class="input-group">
+                                <label>投下資本 (百万円)</label>
+                                <input type="number" id="input-ic" value="5000" step="100" onchange="calculateValueCreation()">
+                                <div class="input-suffix">Invested Capital</div>
+                            </div>
+                            <div class="input-group">
+                                <label>売上高 (百万円)</label>
+                                <input type="number" id="input-revenue" value="10000" step="100" onchange="calculateValueCreation()">
+                                <div class="input-suffix">Revenue</div>
+                            </div>
+                            <div class="input-group">
+                                <label>ROIC (%)</label>
+                                <input type="number" id="input-roic" value="5.0" step="0.1" onchange="calculateValueCreation()">
+                                <div class="input-suffix">Return on Invested Capital</div>
+                            </div>
+                            <div class="input-group">
+                                <label>NOPATマージン (%)</label>
+                                <input type="number" id="input-nopat-margin" value="4.0" step="0.1" onchange="calculateValueCreation()">
+                                <div class="input-suffix">NOPAT / Revenue</div>
+                            </div>
+                            <div class="input-group">
+                                <label>WACC (%)</label>
+                                <input type="number" id="input-wacc" value="7.0" step="0.1" onchange="calculateValueCreation()">
+                                <div class="input-suffix">Weighted Average Cost of Capital</div>
+                            </div>
+                            <div class="input-group">
+                                <label>ROIC/WACC 比率</label>
+                                <input type="text" id="output-ratio" value="0.71" readonly style="background: var(--gray-50);">
+                                <div class="input-suffix">> 1.0 = 価値創造</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" style="width: 100%; margin-top: 16px;" onclick="calculateValueCreation()">価値創造額を計算</button>
+                        <div id="value-result" class="value-result value-negative">
+                            <div class="value-amount" id="value-amount">-100百万円</div>
+                            <div class="value-label">価値創造額 = 投下資本 × WACC × (ROIC/WACC - 1)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Segment Analysis & Time Series -->
+            <div class="grid grid-2" style="margin-top: 24px;">
+                <!-- Segment ROIC -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2">ROIC</h2>
+                    </div>
+                    <div class="card-body">
+                        <div id="segmentList">
+                            <div class="segment-row">
+                                <div class="segment-name">A</div>
+                                <div class="segment-metric">8.5%</div>
+                                <div class="segment-bar"><div class="segment-bar-inner" style="width: 85%; background: var(--success);"></div></div>
+                                <div class="segment-metric" style="color: var(--success);">+1.2pp</div>
+                            </div>
+                            <div class="segment-row">
+                                <div class="segment-name">B</div>
+                                <div class="segment-metric">6.2%</div>
+                                <div class="segment-bar"><div class="segment-bar-inner" style="width: 62%;"></div></div>
+                                <div class="segment-metric" style="color: var(--success);">+0.5pp</div>
+                            </div>
+                            <div class="segment-row">
+                                <div class="segment-name">C</div>
+                                <div class="segment-metric">3.1%</div>
+                                <div class="segment-bar"><div class="segment-bar-inner" style="width: 31%; background: var(--warning);"></div></div>
+                                <div class="segment-metric" style="color: var(--danger);">-0.8pp</div>
+                            </div>
+                            <div class="segment-row">
+                                <div class="segment-name">D</div>
+                                <div class="segment-metric">-1.5%</div>
+                                <div class="segment-bar"><div class="segment-bar-inner" style="width: 0%; background: var(--danger);"></div></div>
+                                <div class="segment-metric" style="color: var(--danger);">-2.1pp</div>
+                            </div>
+                        </div>
+                        <p style="font-size: 0.75rem; color: var(--gray-700); margin-top: 16px;">
+                            * pp = percentage point ( / )
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Time Series Chart -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>ROIC/WACC  (3)</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="timeSeriesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Improvement Actions -->
+            <div class="card" style="margin-top: 24px;">
+                <div class="card-header performative">
+                    <h2></h2>
+                </div>
+                <div class="card-body" id="actionItems">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Peer Comparison -->
+            <div class="card" style="margin-top: 24px;">
+                <div class="card-header">
+                    <h2"></h2>
+                </div>
+                <div class="card-body">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>ROIC</th>
+                                <th>WACC</th>
+                                <th>ROIC/WACC</th>
+                                <th>PBR</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="background: rgba(49,130,206,0.05);">
+                                <td><strong>9252 </strong></td>
+                                <td>5.0%</td>
+                                <td>7.0%</td>
+                                <td style="color: var(--danger);">0.71x</td>
+                                <td>0.85x</td>
+                                <td><span style="color: var(--danger);">Value Destroyer</span></td>
+                            </tr>
+                            <tr>
+                                <td> A</td>
+                                <td>12.5%</td>
+                                <td>6.5%</td>
+                                <td style="color: var(--success);">1.92x</td>
+                                <td>2.4x</td>
+                                <td><span style="color: var(--success);">Value Creator</span></td>
+                            </tr>
+                            <tr>
+                                <td> B</td>
+                                <td>8.2%</td>
+                                <td>7.2%</td>
+                                <td style="color: var(--success);">1.14x</td>
+                                <td>1.3x</td>
+                                <td><span style="color: var(--success);">Value Creator</span></td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td>7.5%</td>
+                                <td>6.8%</td>
+                                <td>1.10x</td>
+                                <td>1.1x</td>
+                                <td>-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Yoshida Cycle -->
+            <div class="card" style="margin-top: 24px;">
+                <div class="card-header" style="border-left-color: var(--circulatory);">
+                    <h2>: </h2>
+                </div>
+                <div class="card-body">
+                    <div class="yoshida-cycle">
+                        <div class="yoshida-phase yoshida-active" id="phase-s0">
+                            <div style="font-weight: 600;"></div>
+                            <div style="font-size: 0.75rem;"></div>
+                        </div>
+                        <div class="yoshida-arrow"></div>
+                        <div class="yoshida-phase yoshida-pending" id="phase-p1">
+                            <div style="font-weight: 600;"></div>
+                            <div style="font-size: 0.75rem;"></div>
+                        </div>
+                        <div class="yoshida-arrow"></div>
+                        <div class="yoshida-phase yoshida-pending" id="phase-s1">
+                            <div style="font-weight: 600;"></div>
+                            <div style="font-size: 0.75rem;"></div>
+                        </div>
+                        <div class="yoshida-arrow"></div>
+                        <div class="yoshida-phase yoshida-pending" id="phase-p2">
+                            <div style="font-weight: 600;"></div>
+                            <div style="font-size: 0.75rem;"></div>
+                        </div>
+                        <div class="yoshida-arrow"></div>
+                        <div class="yoshida-phase yoshida-pending" id="phase-s2">
+                            <div style="font-weight: 600;"></div>
+                            <div style="font-size: 0.75rem;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CFO View -->
+        <div id="view-cfo" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>CFO </h2>
+                </div>
+                <div class="card-body">
+                    <h3 style="margin-bottom: 16px;"></h3>
+                    <div id="cfoTasks">
+                        <div class="action-item action-high">
+                            <strong>1. ROIC/DuPont</strong>
+                            <p style="font-size: 0.875rem; margin-top: 8px;">
+                                ROIC = NOPAT x
+                            </p>
+                        </div>
+                        <div class="action-item action-high">
+                            <strong>2. ROIC</strong>
+                            <p style="font-size: 0.875rem; margin-top: 8px;">
+                                ROIC ROIC/WACC
+                            </p>
+                        </div>
+                        <div class="action-item action-medium">
+                            <strong>3. EVA</strong>
+                            <p style="font-size: 0.875rem; margin-top: 8px;">
+                                EVA = IC x (ROIC - WACC)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Investor View -->
+        <div id="view-investor" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2></h2>
+                </div>
+                <div class="card-body">
+                    <div class="eva-result eva-negative" style="margin-bottom: 24px;">
+                        <div class="eva-label">ROIC/WACC Ratio</div>
+                        <div class="eva-value">0.71x</div>
+                        <div class="eva-label" style="color: var(--danger);">Value Destroying Zone</div>
+                    </div>
+                    <p style="margin-bottom: 16px;">
+                        ROIC (5.0%)  WACC (7.0%)
+                    </p>
+                    <h3 style="margin-bottom: 12px;"></h3>
+                    <ul style="list-style: disc; padding-left: 24px;">
+                        <li>ROIC  WACC</li>
+                        <li></li>
+                        <li>/ </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- JPR View -->
+        <div id="view-jpr" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>JPR </h2>
+                </div>
+                <div class="card-body">
+                    <p style="margin-bottom: 16px;"> + </p>
+                    <div style="margin-top: 16px;">
+                        <button class="btn btn-primary" onclick="runAnalysis()"></button>
+                        <button class="btn btn-outline" onclick="openGCC9BOX()">GCC9BOX 10</button>
+                        <button class="btn btn-outline" onclick="generateReport()"></button>
+                    </div>
+                    <div style="margin-top: 24px;">
+                        <h3 style="margin-bottom: 12px;"></h3>
+                        <table class="data-table">
+                            <tr>
+                                <th>ROIC</th>
+                                <td>5.0%  8.5% (WACC + 1.5%)</td>
+                            </tr>
+                            <tr>
+                                <th>EVA</th>
+                                <td>-100  +75</td>
+                            </tr>
+                            <tr>
+                                <th>PBR</th>
+                                <td>0.85x  1.2x</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>TSE 12 IR | Powered by Claude Code + JPR</p>
+            <p style="font-size: 0.75rem; margin-top: 8px;">Last updated: <span id="lastUpdated"></span></p>
+        </footer>
+    </div>
+
+    <!-- Pure Function Module -->
+    <script type="module">
+    // ============================================================================
+    // PURE FUNCTIONS - TSE Factor 2
+    // ============================================================================
+
+    const FACTOR_2_CRITERIA = Object.freeze({
+        format: [
+            { id: 'F2-1', label: 'ROE/ROIC分解（DuPont分析）を開示', maxPoints: 2 },
+            { id: 'F2-2', label: 'セグメント別ROIC/収益性分析を開示', maxPoints: 2 },
+            { id: 'F2-3', label: '時系列推移（3年以上）を開示', maxPoints: 1 }
+        ],
+        quality: [
+            { id: 'Q2-1', label: '価値創造額（投下資本×WACC×(ROIC/WACC-1)）を算出', maxPoints: 2 },
+            { id: 'Q2-2', label: '同業他社との比較分析がある', maxPoints: 1 },
+            { id: 'Q2-3', label: '経営者目線での分解式を活用', maxPoints: 1 },
+            { id: 'Q2-4', label: 'GCC9BOX等のフレームワークとの連携', maxPoints: 1 }
+        ]
+    });
+
+    // Pure function: Calculate format score
+    const calcFormatScore = (checks) =>
+        FACTOR_2_CRITERIA.format.reduce((t, c) => t + (checks[c.id] ? c.maxPoints : 0), 0);
+
+    // Pure function: Calculate quality score
+    const calcQualityScore = (checks) =>
+        FACTOR_2_CRITERIA.quality.reduce((t, c) => t + (checks[c.id] ? c.maxPoints : 0), 0);
+
+    // Pure function: Calculate percentage
+    const calcPercent = (score, max) => max > 0 ? Math.round((score / max) * 100) : 0;
+
+    // Pure function: Get rating
+    const getRating = (percent) => {
+        if (percent >= 80) return { level: '', stars: 5, color: '#38a169' };
+        if (percent >= 60) return { level: '', stars: 4, color: '#3182ce' };
+        if (percent >= 40) return { level: '', stars: 3, color: '#d69e2e' };
+        if (percent >= 20) return { level: '', stars: 2, color: '#dd6b20' };
+        return { level: '', stars: 1, color: '#e53e3e' };
+    };
+
+    // Pure function: Generate star string
+    const genStars = (n) => ''.repeat(n) + ''.repeat(5 - n);
+
+    // Pure function: Calculate 価値創造額 (Value Creation) - Investor View
+    const calcValueCreationInvestor = (investedCapital, roic, wacc) => {
+        // 価値創造額 = 投下資本 × WACC × (ROIC/WACC - 1)
+        const roicWaccRatio = wacc > 0 ? roic / wacc : 0;
+        const spreadFactor = roicWaccRatio - 1;
+        const valueCreation = investedCapital * (wacc / 100) * spreadFactor;
+        return {
+            valueCreation,
+            roicWaccRatio,
+            spreadFactor,
+            isPositive: spreadFactor > 0,
+            height: wacc * spreadFactor, // WACC × (ROIC/WACC - 1) in %
+            width: investedCapital
+        };
+    };
+
+    // Pure function: Calculate 価値創造額 (Value Creation) - Manager View
+    const calcValueCreationManager = (revenue, nopatMargin, wacc, icToRevenue) => {
+        // 価値創造額 = 売上高 × (NOPATマージン - WACC × 投下資本売上高比)
+        const waccIcRev = wacc * icToRevenue / 100; // WACC × IC/Revenue
+        const spreadMargin = nopatMargin - waccIcRev;
+        const valueCreation = revenue * spreadMargin / 100;
+        return {
+            valueCreation,
+            spreadMargin,
+            waccIcRev,
+            isPositive: spreadMargin > 0,
+            height: spreadMargin, // スプレッドマージン in %
+            width: revenue
+        };
+    };
+
+    // Pure function: Generate improvements
+    const genImprovements = (formatChecks, qualityChecks) => {
+        const items = [];
+        if (!formatChecks['F2-1']) items.push({ priority: 'high', id: 'F2-1', text: 'ROE/ROIC分解（DuPont分析）を決算説明資料に掲載', stakeholder: '市川CFO' });
+        if (!formatChecks['F2-2']) items.push({ priority: 'high', id: 'F2-2', text: 'セグメント別ROIC分析を開示', stakeholder: '市川CFO' });
+        if (!formatChecks['F2-3']) items.push({ priority: 'medium', id: 'F2-3', text: '3年以上の時系列推移グラフを作成', stakeholder: 'CFO部下' });
+        if (!qualityChecks['Q2-1']) items.push({ priority: 'high', id: 'Q2-1', text: '価値創造額（投下資本×WACC×(ROIC/WACC-1)）を算出・開示', stakeholder: 'JPR + 市川CFO' });
+        if (!qualityChecks['Q2-2']) items.push({ priority: 'medium', id: 'Q2-2', text: '同業他社とのROIC/WACC/価値創造額比較分析を実施', stakeholder: 'JPR' });
+        if (!qualityChecks['Q2-3']) items.push({ priority: 'medium', id: 'Q2-3', text: '経営者目線の分解式（売上高×(NOPATマージン-WACC×IC比)）を活用', stakeholder: 'JPR' });
+        if (!qualityChecks['Q2-4']) items.push({ priority: 'low', id: 'Q2-4', text: 'GCC9BOXフレームワークで10年予測モデル構築', stakeholder: 'JPR' });
+        return items;
+    };
+
+    // ============================================================================
+    // STATE MANAGEMENT
+    // ============================================================================
+
+    let state = {
+        formatChecks: { 'F2-1': false, 'F2-2': false, 'F2-3': false },
+        qualityChecks: { 'Q2-1': false, 'Q2-2': false, 'Q2-3': false, 'Q2-4': false },
+        financials: {
+            investedCapital: 5000,
+            roic: 5.0,
+            wacc: 7.0
+        },
+        history: []
+    };
+
+    // Load from localStorage
+    const loadState = async () => {
+        const saved = localStorage.getItem('factor2_9252');
+        if (saved) {
+            state = JSON.parse(saved);
+        }
+    };
+
+    // Save to localStorage
+    const saveState = async () => {
+        localStorage.setItem('factor2_9252', JSON.stringify(state));
+    };
+
+    // ============================================================================
+    // VIEW FUNCTIONS
+    // ============================================================================
+
+    const renderChecks = () => {
+        const formatList = document.getElementById('formatChecks');
+        const qualityList = document.getElementById('qualityChecks');
+
+        formatList.innerHTML = FACTOR_2_CRITERIA.format.map(c => `
+            <li class="check-item">
+                <div class="check-box ${state.formatChecks[c.id] ? 'checked' : 'unchecked'}"
+                     onclick="toggleCheck('format', '${c.id}')">
+                    ${state.formatChecks[c.id] ? '' : ''}
+                </div>
+                <span class="check-label">${c.id}: ${c.label}</span>
+                <span class="check-points">${state.formatChecks[c.id] ? c.maxPoints : 0}</span>
+            </li>
+        `).join('');
+
+        qualityList.innerHTML = FACTOR_2_CRITERIA.quality.map(c => `
+            <li class="check-item">
+                <div class="check-box ${state.qualityChecks[c.id] ? 'checked' : 'unchecked'}"
+                     onclick="toggleCheck('quality', '${c.id}')">
+                    ${state.qualityChecks[c.id] ? '' : ''}
+                </div>
+                <span class="check-label">${c.id}: ${c.label}</span>
+                <span class="check-points">${state.qualityChecks[c.id] ? c.maxPoints : 0}</span>
+            </li>
+        `).join('');
+    };
+
+    const renderScores = () => {
+        const formatScore = calcFormatScore(state.formatChecks);
+        const qualityScore = calcQualityScore(state.qualityChecks);
+        const total = formatScore + qualityScore;
+        const maxFormat = 5, maxQuality = 5, maxTotal = 10;
+        const percent = calcPercent(total, maxTotal);
+        const rating = getRating(percent);
+
+        document.getElementById('totalScore').textContent = total;
+        document.getElementById('maxScore').textContent = maxTotal;
+        document.getElementById('formatScore').textContent = formatScore;
+        document.getElementById('qualityScore').textContent = qualityScore;
+        document.getElementById('formatSubtotal').textContent = formatScore;
+        document.getElementById('qualitySubtotal').textContent = qualityScore;
+        document.getElementById('stars').textContent = genStars(rating.stars);
+        document.getElementById('ratingLevel').textContent = rating.level;
+        document.getElementById('formatBar').style.width = calcPercent(formatScore, maxFormat) + '%';
+        document.getElementById('qualityBar').style.width = calcPercent(qualityScore, maxQuality) + '%';
+    };
+
+    const renderActions = () => {
+        const improvements = genImprovements(state.formatChecks, state.qualityChecks);
+        const container = document.getElementById('actionItems');
+
+        if (improvements.length === 0) {
+            container.innerHTML = '<p style="color: var(--success); font-weight: 600;"> </p>';
+            return;
+        }
+
+        container.innerHTML = improvements.map(item => `
+            <div class="action-item action-${item.priority}">
+                <div class="action-header">
+                    <span class="priority-badge priority-${item.priority}">${item.priority === 'high' ? '' : item.priority === 'medium' ? '' : ''}</span>
+                    <span class="stakeholder-badge">${item.stakeholder}</span>
+                </div>
+                <div>${item.text}</div>
+            </div>
+        `).join('');
+    };
+
+    const renderTimeSeriesChart = () => {
+        const ctx = document.getElementById('timeSeriesChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['FY2023', 'FY2024', 'FY2025', 'FY2026 ()', 'FY2027 ()'],
+                datasets: [
+                    {
+                        label: 'ROIC (%)',
+                        data: [4.2, 4.5, 5.0, 6.5, 8.5],
+                        borderColor: '#38a169',
+                        backgroundColor: 'rgba(56, 161, 105, 0.1)',
+                        fill: true
+                    },
+                    {
+                        label: 'WACC (%)',
+                        data: [7.2, 7.0, 7.0, 6.8, 6.5],
+                        borderColor: '#e53e3e',
+                        borderDash: [5, 5],
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    annotation: {
+                        annotations: {
+                            breakeven: {
+                                type: 'line',
+                                yMin: 7,
+                                yMax: 7,
+                                borderColor: 'rgba(0,0,0,0.3)',
+                                borderWidth: 1,
+                                borderDash: [2, 2],
+                                label: {
+                                    content: 'Breakeven (ROIC=WACC)',
+                                    enabled: true
+                                }
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: false, min: 3, max: 10 }
+                }
+            }
+        });
+    };
+
+    // ============================================================================
+    // EVENT HANDLERS
+    // ============================================================================
+
+    window.toggleCheck = (type, id) => {
+        if (type === 'format') {
+            state.formatChecks[id] = !state.formatChecks[id];
+        } else {
+            state.qualityChecks[id] = !state.qualityChecks[id];
+        }
+        saveState();
+        render();
+    };
+
+    window.switchView = (view) => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelector(`[data-view="${view}"]`).classList.add('active');
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(`view-${view}`).classList.add('active');
+    };
+
+    window.calculateValueCreation = () => {
+        const ic = parseFloat(document.getElementById('input-ic').value);
+        const revenue = parseFloat(document.getElementById('input-revenue').value);
+        const roic = parseFloat(document.getElementById('input-roic').value);
+        const nopatMargin = parseFloat(document.getElementById('input-nopat-margin').value);
+        const wacc = parseFloat(document.getElementById('input-wacc').value);
+        const icToRevenue = ic / revenue * 100; // 投下資本売上高比 (%)
+
+        // Calculate from both perspectives
+        const investorResult = calcValueCreationInvestor(ic, roic, wacc);
+        const managerResult = calcValueCreationManager(revenue, nopatMargin, wacc, icToRevenue);
+
+        // Update ROIC/WACC ratio
+        document.getElementById('output-ratio').value = investorResult.roicWaccRatio.toFixed(2);
+
+        // Update main result display
+        const valueResult = document.getElementById('value-result');
+        const valueAmount = document.getElementById('value-amount');
+        valueAmount.textContent = (investorResult.valueCreation >= 0 ? '+' : '') + investorResult.valueCreation.toFixed(0) + '百万円';
+        valueResult.classList.remove('value-positive', 'value-negative');
+        valueResult.classList.add(investorResult.isPositive ? 'value-positive' : 'value-negative');
+
+        // Update ROIC tree
+        document.getElementById('roic-value').textContent = roic.toFixed(1) + '%';
+        document.getElementById('nopat-margin').textContent = nopatMargin.toFixed(1) + '%';
+        document.getElementById('ic-turnover').textContent = (revenue / ic).toFixed(2) + 'x';
+
+        // Update Rectangle Visualizations - Investor View
+        updateInvestorRectangle(investorResult, ic, wacc);
+
+        // Update Rectangle Visualizations - Manager View
+        updateManagerRectangle(managerResult, revenue, nopatMargin, wacc, icToRevenue);
+
+        state.financials = { investedCapital: ic, revenue, roic, nopatMargin, wacc };
+        saveState();
+    };
+
+    // Update Investor Rectangle Visualization
+    const updateInvestorRectangle = (result, ic, wacc) => {
+        const rect = document.getElementById('inv-value-rect');
+        const heightPercent = Math.min(Math.abs(result.height) * 5, 35); // Scale for visibility
+
+        // Update displays
+        document.getElementById('inv-wacc-display').textContent = wacc.toFixed(1) + '%';
+        document.getElementById('inv-ic-display').textContent = ic.toLocaleString() + '百万円';
+        document.getElementById('inv-spread-display').textContent = result.height.toFixed(1) + '%';
+        document.getElementById('inv-value-display').textContent =
+            (result.valueCreation >= 0 ? '+' : '') + result.valueCreation.toFixed(0) + '百万円';
+
+        // Update rectangle styling
+        rect.classList.remove('positive', 'negative');
+        rect.classList.add(result.isPositive ? 'positive' : 'negative');
+
+        if (result.isPositive) {
+            rect.style.height = heightPercent + '%';
+            rect.style.bottom = '60%';
+            rect.style.top = 'auto';
+        } else {
+            rect.style.height = heightPercent + '%';
+            rect.style.top = '40%';
+            rect.style.bottom = 'auto';
+        }
+    };
+
+    // Update Manager Rectangle Visualization
+    const updateManagerRectangle = (result, revenue, nopatMargin, wacc, icToRevenue) => {
+        const rect = document.getElementById('mgr-value-rect');
+        const heightPercent = Math.min(Math.abs(result.height) * 5, 35); // Scale for visibility
+
+        // Update displays
+        document.getElementById('mgr-wacc-ic-display').textContent = result.waccIcRev.toFixed(1) + '%';
+        document.getElementById('mgr-rev-display').textContent = revenue.toLocaleString() + '百万円';
+        document.getElementById('mgr-spread-display').textContent = result.spreadMargin.toFixed(1) + '%';
+        document.getElementById('mgr-value-display').textContent =
+            (result.valueCreation >= 0 ? '+' : '') + result.valueCreation.toFixed(0) + '百万円';
+        document.getElementById('mgr-nopat-display').textContent = nopatMargin.toFixed(1) + '%';
+        document.getElementById('mgr-ic-rev-display').textContent = icToRevenue.toFixed(0) + '%';
+
+        // Update rectangle styling
+        rect.classList.remove('positive', 'negative');
+        rect.classList.add(result.isPositive ? 'positive' : 'negative');
+
+        if (result.isPositive) {
+            rect.style.height = heightPercent + '%';
+            rect.style.bottom = '60%';
+            rect.style.top = 'auto';
+        } else {
+            rect.style.height = heightPercent + '%';
+            rect.style.top = '40%';
+            rect.style.bottom = 'auto';
+        }
+    };
+
+    window.runAnalysis = () => {
+        alert('... (Claude Agent)');
+    };
+
+    window.openGCC9BOX = () => {
+        alert('GCC9BOX 10... (JPR)');
+    };
+
+    window.generateReport = () => {
+        alert('... (PDF/HTML)');
+    };
+
+    // ============================================================================
+    // MAIN RENDER
+    // ============================================================================
+
+    const render = () => {
+        renderChecks();
+        renderScores();
+        renderActions();
+    };
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', async () => {
+        await loadState();
+        render();
+        renderTimeSeriesChart();
+        calculateValueCreation();
+        document.getElementById('lastUpdated').textContent = new Date().toLocaleString('ja-JP');
+    });
+    </script>
+</body>
+</html>

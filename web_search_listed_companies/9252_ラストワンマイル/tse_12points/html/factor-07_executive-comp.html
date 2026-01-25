@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSE因子⑦ 役員報酬を設計する | 9252 ラストワンマイル</title>
+    <style>
+        :root { --primary: #1a365d; --primary-light: #3182ce; --success: #38a169; --warning: #d69e2e; --danger: #e53e3e; --gray-50: #f7fafc; --gray-200: #e2e8f0; --gray-700: #4a5568; --performative: #38a169; --circulatory: #805ad5; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Noto Sans JP', sans-serif; background: var(--gray-50); color: var(--gray-700); line-height: 1.6; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+        .header { background: linear-gradient(135deg, var(--performative), #2f855a); color: white; padding: 32px; border-radius: 12px; margin-bottom: 24px; }
+        .header h1 { font-size: 1.75rem; margin-bottom: 8px; }
+        .header-meta { display: flex; gap: 24px; font-size: 0.875rem; opacity: 0.9; margin-top: 16px; flex-wrap: wrap; }
+        .factor-badge { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; }
+        .nav-bar { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+        .nav-link { padding: 8px 16px; background: white; border-radius: 6px; text-decoration: none; color: var(--gray-700); font-size: 0.875rem; border: 1px solid var(--gray-200); }
+        .nav-link.active { background: var(--performative); color: white; border-color: var(--performative); }
+        .grid { display: grid; gap: 24px; }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        @media (max-width: 1024px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+        .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: hidden; }
+        .card-header { padding: 20px; border-bottom: 1px solid var(--gray-200); border-left: 4px solid var(--performative); }
+        .card-header h2 { font-size: 1.1rem; color: var(--primary); }
+        .card-body { padding: 20px; }
+        .score-display { text-align: center; padding: 32px; background: linear-gradient(135deg, var(--performative), #2f855a); color: white; border-radius: 12px; }
+        .score-value { font-size: 3rem; font-weight: bold; }
+        .score-stars { font-size: 1.5rem; color: #ffc107; margin: 8px 0; }
+        .check-list { list-style: none; }
+        .check-item { display: flex; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--gray-50); }
+        .check-box { width: 24px; height: 24px; border: 2px solid var(--gray-200); border-radius: 4px; display: flex; align-items: center; justify-content: center; margin-right: 12px; cursor: pointer; }
+        .check-box.checked { background: var(--success); border-color: var(--success); color: white; }
+        .check-box.unchecked { border-color: var(--danger); color: var(--danger); }
+        .check-points { font-weight: 600; color: var(--performative); margin-left: 12px; }
+        .action-item { padding: 16px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid; }
+        .action-high { background: rgba(229,62,62,0.1); border-color: var(--danger); }
+        .action-medium { background: rgba(214,158,46,0.1); border-color: var(--warning); }
+        .action-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .priority-badge { font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+        .priority-high { background: var(--danger); color: white; }
+        .priority-medium { background: var(--warning); color: white; }
+        .stakeholder-badge { padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; background: rgba(128,90,213,0.1); color: #805ad5; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        .data-table th, .data-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--gray-200); }
+        .data-table th { background: var(--gray-50); font-weight: 600; }
+        .comp-mix { display: flex; height: 40px; border-radius: 4px; overflow: hidden; margin: 20px 0; }
+        .comp-fixed { background: var(--primary-light); display: flex; align-items: center; justify-content: center; color: white; font-size: 0.75rem; }
+        .comp-stip { background: var(--warning); display: flex; align-items: center; justify-content: center; color: white; font-size: 0.75rem; }
+        .comp-ltip { background: var(--success); display: flex; align-items: center; justify-content: center; color: white; font-size: 0.75rem; }
+        .yoshida-cycle { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: var(--gray-50); border-radius: 8px; }
+        .yoshida-phase { text-align: center; padding: 12px; border-radius: 8px; flex: 1; margin: 0 4px; font-size: 0.875rem; }
+        .yoshida-active { background: var(--performative); color: white; }
+        .yoshida-completed { background: var(--success); color: white; }
+        .yoshida-pending { background: var(--gray-200); }
+        .footer { text-align: center; padding: 24px; color: var(--gray-700); font-size: 0.875rem; margin-top: 32px; }
+        .view { display: none; }
+        .view.active { display: block; }
+        .tabs { display: flex; gap: 4px; background: var(--gray-200); padding: 4px; border-radius: 8px; margin-bottom: 24px; }
+        .tab { flex: 1; padding: 12px; border: none; background: transparent; border-radius: 6px; cursor: pointer; font-size: 0.875rem; }
+        .tab.active { background: white; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav-bar">
+            <a href="factor-01_capital-cost.html" class="nav-link">F1</a>
+            <a href="factor-02_multi-analysis.html" class="nav-link">F2</a>
+            <a href="factor-03_balance-sheet.html" class="nav-link">F3</a>
+            <a href="factor-04_target-setting.html" class="nav-link">F4</a>
+            <a href="factor-05_capital-allocation.html" class="nav-link">F5</a>
+            <a href="factor-06_wacc-reduction.html" class="nav-link">F6</a>
+            <a href="factor-07_executive-comp.html" class="nav-link active">F7</a>
+            <a href="factor-08_long-term-vision.html" class="nav-link">F8</a>
+            <a href="factor-09_board-involvement.html" class="nav-link">F9</a>
+            <a href="factor-10_shareholder-approach.html" class="nav-link">F10</a>
+            <a href="factor-11_dialogue-disclosure.html" class="nav-link">F11</a>
+            <a href="factor-12_continuous-improve.html" class="nav-link">F12</a>
+            <a href="overview-dashboard.html" class="nav-link">総合</a>
+        </nav>
+
+        <header class="header">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div>
+                    <h1>因子⑦: 役員報酬を設計する</h1>
+                    <p>株価連動報酬、ROIC/TSR連動、報酬委員会の関与</p>
+                </div>
+                <span class="factor-badge">Phase II: 遂行機能</span>
+            </div>
+            <div class="header-meta">
+                <span>証券コード: 9252 ラストワンマイル</span>
+                <span>評価日: <span id="evalDate">2026-01-26</span></span>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchView('all')">全体像</button>
+            <button class="tab" onclick="switchView('cfo')">CFO視点</button>
+            <button class="tab" onclick="switchView('investor')">投資家視点</button>
+        </div>
+
+        <div id="view-all" class="view active">
+            <!-- Compensation Mix -->
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card-header"><h2>役員報酬構成（CEO）</h2></div>
+                <div class="card-body">
+                    <div class="comp-mix">
+                        <div class="comp-fixed" style="width: 40%;">固定報酬 40%</div>
+                        <div class="comp-stip" style="width: 30%;">短期インセンティブ 30%</div>
+                        <div class="comp-ltip" style="width: 30%;">長期インセンティブ 30%</div>
+                    </div>
+                    <table class="data-table">
+                        <tr><th>報酬要素</th><th>連動指標</th><th>目標水準</th><th>現状</th></tr>
+                        <tr><td>短期インセンティブ (STIP)</td><td>営業利益、ROIC</td><td>ROIC 8.5%</td><td><span style="color:var(--warning);">一部導入</span></td></tr>
+                        <tr><td>長期インセンティブ (LTIP)</td><td>TSR、株価</td><td>TSR上位25%</td><td><span style="color:var(--success);">導入済</span></td></tr>
+                        <tr><td>株式報酬</td><td>時価総額</td><td>時価総額500億円</td><td><span style="color:var(--success);">導入済</span></td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="grid grid-3">
+                <div class="card">
+                    <div class="score-display">
+                        <div class="score-value" id="totalScore">0</div>
+                        <div style="opacity:0.8">/ 10</div>
+                        <div class="score-stars" id="stars">☆☆☆☆☆</div>
+                        <div id="ratingLevel">評価中...</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2>形式点</h2></div>
+                    <div class="card-body">
+                        <ul class="check-list" id="formatChecks"></ul>
+                        <div style="text-align: right; margin-top: 12px;">小計: <span id="formatSubtotal">0</span>/5</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2>質点</h2></div>
+                    <div class="card-body">
+                        <ul class="check-list" id="qualityChecks"></ul>
+                        <div style="text-align: right; margin-top: 12px;">小計: <span id="qualitySubtotal">0</span>/5</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 24px;">
+                <div class="card-header"><h2>改善アクション</h2></div>
+                <div class="card-body" id="actionItems"></div>
+            </div>
+
+            <div class="card" style="margin-top: 24px;">
+                <div class="card-header" style="border-left-color: var(--circulatory);"><h2>吉田理論: 機能分類</h2></div>
+                <div class="card-body">
+                    <div class="yoshida-cycle">
+                        <div class="yoshida-phase yoshida-completed">構成機能<br><small>①②③ ✓</small></div>
+                        <div style="color: var(--gray-200);">→</div>
+                        <div class="yoshida-phase yoshida-active">遂行機能<br><small>④⑤⑥⑦⑧</small></div>
+                        <div style="color: var(--gray-200);">→</div>
+                        <div class="yoshida-phase yoshida-pending">循環機能<br><small>⑨⑩⑪⑫</small></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-cfo" class="view">
+            <div class="card"><div class="card-header"><h2>CFO ダッシュボード</h2></div>
+            <div class="card-body">
+                <div class="action-item action-high"><strong>1. ROIC連動報酬の導入</strong><p style="font-size:0.875rem;margin-top:8px;">短期インセンティブにROIC目標（8.5%）を連動</p></div>
+                <div class="action-item action-medium"><strong>2. 報酬委員会での審議</strong><p style="font-size:0.875rem;margin-top:8px;">独立社外取締役主導の報酬設計プロセス</p></div>
+            </div></div>
+        </div>
+
+        <div id="view-investor" class="view">
+            <div class="card"><div class="card-header"><h2>投資家向け分析</h2></div>
+            <div class="card-body"><p>役員報酬と株主価値の連動性を評価します。TSR連動、ROIC連動の有無、報酬委員会の独立性が重要です。</p></div></div>
+        </div>
+
+        <footer class="footer">TSE 12因子 IR改善管理システム | Last updated: <span id="lastUpdated"></span></footer>
+    </div>
+
+    <script type="module">
+    const CRITERIA = {
+        format: [
+            { id: 'F7-1', label: '役員報酬の構成（固定/変動比率）を開示', maxPoints: 2 },
+            { id: 'F7-2', label: '業績連動指標（ROIC、TSR等）を明示', maxPoints: 2 },
+            { id: 'F7-3', label: '報酬委員会の構成・審議内容を開示', maxPoints: 1 }
+        ],
+        quality: [
+            { id: 'Q7-1', label: 'ROIC/ROE目標と報酬が連動', maxPoints: 2 },
+            { id: 'Q7-2', label: 'TSR（株主総利回り）との連動あり', maxPoints: 2 },
+            { id: 'Q7-3', label: 'クローバック条項の導入', maxPoints: 1 }
+        ]
+    };
+    let state = { formatChecks: {}, qualityChecks: {} };
+    CRITERIA.format.forEach(c => state.formatChecks[c.id] = false);
+    CRITERIA.quality.forEach(c => state.qualityChecks[c.id] = false);
+
+    const calcScore = (checks, criteria) => criteria.reduce((t, c) => t + (checks[c.id] ? c.maxPoints : 0), 0);
+    const genStars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+    const getRating = (p) => p >= 80 ? {l:'卓越',s:5} : p >= 60 ? {l:'良好',s:4} : p >= 40 ? {l:'標準',s:3} : p >= 20 ? {l:'要改善',s:2} : {l:'未着手',s:1};
+
+    const genImprovements = () => {
+        const items = [];
+        if (!state.formatChecks['F7-1']) items.push({p:'high',text:'役員報酬構成（固定40%/STIP30%/LTIP30%）を有価証券報告書に開示',s:'報酬委員会'});
+        if (!state.formatChecks['F7-2']) items.push({p:'high',text:'ROIC/TSR等の業績連動指標と目標値を明示',s:'報酬委員会'});
+        if (!state.formatChecks['F7-3']) items.push({p:'medium',text:'報酬委員会の構成（独立社外取締役過半数）と審議内容を開示',s:'取締役会'});
+        if (!state.qualityChecks['Q7-1']) items.push({p:'high',text:'短期インセンティブにROIC目標（8.5%）を連動させる',s:'報酬委員会'});
+        if (!state.qualityChecks['Q7-2']) items.push({p:'high',text:'長期インセンティブにTSR（相対株主総利回り）を導入',s:'報酬委員会'});
+        if (!state.qualityChecks['Q7-3']) items.push({p:'medium',text:'不正・業績修正時のクローバック条項を導入',s:'取締役会'});
+        return items;
+    };
+
+    const render = () => {
+        const fs = calcScore(state.formatChecks, CRITERIA.format);
+        const qs = calcScore(state.qualityChecks, CRITERIA.quality);
+        const total = fs + qs;
+        const rating = getRating(total * 10);
+        document.getElementById('totalScore').textContent = total;
+        document.getElementById('stars').textContent = genStars(rating.s);
+        document.getElementById('ratingLevel').textContent = rating.l;
+        document.getElementById('formatSubtotal').textContent = fs;
+        document.getElementById('qualitySubtotal').textContent = qs;
+
+        document.getElementById('formatChecks').innerHTML = CRITERIA.format.map(c => `
+            <li class="check-item"><div class="check-box ${state.formatChecks[c.id]?'checked':'unchecked'}" onclick="toggle('format','${c.id}')">${state.formatChecks[c.id]?'✓':'✗'}</div><span style="flex:1">${c.label}</span><span class="check-points">${state.formatChecks[c.id]?c.maxPoints:0}点</span></li>
+        `).join('');
+        document.getElementById('qualityChecks').innerHTML = CRITERIA.quality.map(c => `
+            <li class="check-item"><div class="check-box ${state.qualityChecks[c.id]?'checked':'unchecked'}" onclick="toggle('quality','${c.id}')">${state.qualityChecks[c.id]?'✓':'✗'}</div><span style="flex:1">${c.label}</span><span class="check-points">${state.qualityChecks[c.id]?c.maxPoints:0}点</span></li>
+        `).join('');
+
+        const imps = genImprovements();
+        document.getElementById('actionItems').innerHTML = imps.length === 0 ? '<p style="color:var(--success)">全項目達成済み ✓</p>' :
+            imps.map(i => `<div class="action-item action-${i.p}"><div class="action-header"><span class="priority-badge priority-${i.p}">${i.p==='high'?'高':'中'}</span><span class="stakeholder-badge">${i.s}</span></div><div>${i.text}</div></div>`).join('');
+    };
+
+    window.toggle = (type, id) => { state[type+'Checks'][id] = !state[type+'Checks'][id]; localStorage.setItem('factor7_9252', JSON.stringify(state)); render(); };
+    window.switchView = (v) => { document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); event.target.classList.add('active'); document.querySelectorAll('.view').forEach(x=>x.classList.remove('active')); document.getElementById('view-'+v).classList.add('active'); };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const saved = localStorage.getItem('factor7_9252');
+        if (saved) state = JSON.parse(saved);
+        render();
+        document.getElementById('lastUpdated').textContent = new Date().toLocaleString('ja-JP');
+    });
+    </script>
+</body>
+</html>

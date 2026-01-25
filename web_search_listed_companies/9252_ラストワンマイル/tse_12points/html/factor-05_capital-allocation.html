@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSE因子⑤ 資本配分を意識した施策を実行 | 9252 ラストワンマイル</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #1a365d;
+            --primary-light: #3182ce;
+            --success: #38a169;
+            --warning: #d69e2e;
+            --danger: #e53e3e;
+            --gray-50: #f7fafc;
+            --gray-100: #edf2f7;
+            --gray-200: #e2e8f0;
+            --gray-700: #4a5568;
+            --constitutive: #3182ce;
+            --performative: #38a169;
+            --circulatory: #805ad5;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Noto Sans JP', sans-serif; background: var(--gray-50); color: var(--gray-700); line-height: 1.6; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+        .header { background: linear-gradient(135deg, var(--performative), #2f855a); color: white; padding: 32px; border-radius: 12px; margin-bottom: 24px; }
+        .header h1 { font-size: 1.75rem; margin-bottom: 8px; }
+        .header-meta { display: flex; gap: 24px; font-size: 0.875rem; opacity: 0.9; margin-top: 16px; flex-wrap: wrap; }
+        .factor-badge { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; }
+
+        .nav-bar { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+        .nav-link { padding: 8px 16px; background: white; border-radius: 6px; text-decoration: none; color: var(--gray-700); font-size: 0.875rem; border: 1px solid var(--gray-200); }
+        .nav-link:hover { border-color: var(--performative); color: var(--performative); }
+        .nav-link.active { background: var(--performative); color: white; border-color: var(--performative); }
+
+        .tabs { display: flex; gap: 4px; background: var(--gray-200); padding: 4px; border-radius: 8px; margin-bottom: 24px; }
+        .tab { flex: 1; padding: 12px; border: none; background: transparent; border-radius: 6px; cursor: pointer; font-size: 0.875rem; transition: all 0.2s; }
+        .tab:hover { background: rgba(255,255,255,0.5); }
+        .tab.active { background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); font-weight: 600; }
+
+        .grid { display: grid; gap: 24px; }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        @media (max-width: 1024px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+        .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: hidden; }
+        .card-header { padding: 20px; border-bottom: 1px solid var(--gray-200); border-left: 4px solid var(--performative); }
+        .card-header.constitutive { border-left-color: var(--constitutive); }
+        .card-header h2 { font-size: 1.1rem; color: var(--primary); }
+        .card-body { padding: 20px; }
+
+        .score-display { text-align: center; padding: 32px; background: linear-gradient(135deg, var(--performative), #2f855a); color: white; border-radius: 12px; }
+        .score-value { font-size: 3rem; font-weight: bold; }
+        .score-max { font-size: 1.25rem; opacity: 0.8; }
+        .score-stars { font-size: 1.5rem; color: #ffc107; margin: 8px 0; }
+        .score-level { font-size: 1rem; }
+
+        .check-list { list-style: none; }
+        .check-item { display: flex; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--gray-50); }
+        .check-box { width: 24px; height: 24px; border: 2px solid var(--gray-200); border-radius: 4px; display: flex; align-items: center; justify-content: center; margin-right: 12px; flex-shrink: 0; font-size: 14px; cursor: pointer; }
+        .check-box.checked { background: var(--success); border-color: var(--success); color: white; }
+        .check-box.unchecked { border-color: var(--danger); color: var(--danger); }
+        .check-label { flex: 1; }
+        .check-points { font-weight: 600; color: var(--performative); margin-left: 12px; }
+
+        .action-item { padding: 16px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid; }
+        .action-high { background: rgba(229,62,62,0.1); border-color: var(--danger); }
+        .action-medium { background: rgba(214,158,46,0.1); border-color: var(--warning); }
+        .action-low { background: rgba(49,130,206,0.1); border-color: var(--primary-light); }
+        .action-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .priority-badge { font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+        .priority-high { background: var(--danger); color: white; }
+        .priority-medium { background: var(--warning); color: white; }
+        .stakeholder-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; background: rgba(128,90,213,0.1); color: #805ad5; }
+
+        .chart-container { height: 300px; position: relative; }
+
+        /* Capital Allocation Diagram */
+        .allocation-container { padding: 20px; }
+        .allocation-flow { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        .allocation-box { text-align: center; padding: 20px; background: white; border-radius: 8px; border: 2px solid var(--gray-200); min-width: 140px; flex: 1; }
+        .allocation-box.source { border-color: var(--primary-light); background: rgba(49,130,206,0.05); }
+        .allocation-box.use { border-color: var(--performative); background: rgba(56,161,105,0.05); }
+        .allocation-label { font-size: 0.75rem; color: var(--gray-700); }
+        .allocation-value { font-size: 1.5rem; font-weight: 600; margin-top: 4px; }
+        .allocation-arrow { font-size: 2rem; color: var(--gray-200); }
+
+        /* Waterfall Chart Styling */
+        .waterfall-bar { display: flex; align-items: flex-end; height: 200px; gap: 8px; justify-content: center; padding: 20px; }
+        .waterfall-item { display: flex; flex-direction: column; align-items: center; }
+        .waterfall-bar-inner { width: 60px; border-radius: 4px 4px 0 0; display: flex; align-items: flex-end; justify-content: center; color: white; font-size: 0.75rem; padding-bottom: 4px; }
+        .waterfall-label { font-size: 0.7rem; color: var(--gray-700); margin-top: 8px; text-align: center; max-width: 70px; }
+
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        .data-table th, .data-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--gray-200); }
+        .data-table th { background: var(--gray-50); font-weight: 600; }
+
+        .yoshida-cycle { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: var(--gray-50); border-radius: 8px; margin-top: 16px; }
+        .yoshida-phase { text-align: center; padding: 12px; border-radius: 8px; flex: 1; margin: 0 4px; font-size: 0.875rem; }
+        .yoshida-active { background: var(--performative); color: white; }
+        .yoshida-completed { background: var(--success); color: white; }
+        .yoshida-pending { background: var(--gray-200); color: var(--gray-700); }
+        .yoshida-arrow { color: var(--gray-200); }
+
+        .footer { text-align: center; padding: 24px; color: var(--gray-700); font-size: 0.875rem; margin-top: 32px; }
+        .view { display: none; }
+        .view.active { display: block; }
+        .btn { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.875rem; }
+        .btn-primary { background: var(--performative); color: white; }
+        .btn-outline { background: transparent; border: 1px solid var(--performative); color: var(--performative); }
+
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; font-size: 0.875rem; margin-bottom: 4px; }
+        .input-group input { width: 100%; padding: 10px; border: 1px solid var(--gray-200); border-radius: 6px; }
+        .input-suffix { font-size: 0.75rem; color: var(--gray-700); margin-top: 4px; }
+
+        /* Allocation Pie */
+        .pie-legend { display: flex; gap: 16px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; }
+        .legend-color { width: 16px; height: 16px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav-bar">
+            <a href="factor-01_capital-cost.html" class="nav-link">F1</a>
+            <a href="factor-02_profitability.html" class="nav-link">F2</a>
+            <a href="factor-03_balance-sheet.html" class="nav-link">F3</a>
+            <a href="factor-04_target-setting.html" class="nav-link">F4</a>
+            <a href="factor-05_capital-allocation.html" class="nav-link active">F5</a>
+            <a href="factor-06_wacc-reduction.html" class="nav-link">F6</a>
+            <a href="factor-07_executive-comp.html" class="nav-link">F7</a>
+            <a href="factor-08_long-term-vision.html" class="nav-link">F8</a>
+            <a href="factor-09_board-involvement.html" class="nav-link">F9</a>
+            <a href="factor-10_shareholder-approach.html" class="nav-link">F10</a>
+            <a href="factor-11_dialogue-disclosure.html" class="nav-link">F11</a>
+            <a href="factor-12_continuous-improve.html" class="nav-link">F12</a>
+            <a href="overview-dashboard.html" class="nav-link">総合</a>
+        </nav>
+
+        <header class="header">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div>
+                    <h1>因子⑤: 資本配分を意識した施策を実行</h1>
+                    <p>事業ポートフォリオ管理、投資判断基準、株主還元政策</p>
+                </div>
+                <span class="factor-badge">Phase II: 遂行機能</span>
+            </div>
+            <div class="header-meta">
+                <span>証券コード: 9252 ラストワンマイル</span>
+                <span>評価日: <span id="evalDate">2026-01-26</span></span>
+                <span>UUID: <span id="uuid">9252-F05-2026-01-26</span></span>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" data-view="all" onclick="switchView('all')">全体像</button>
+            <button class="tab" data-view="cfo" onclick="switchView('cfo')">CFO視点</button>
+            <button class="tab" data-view="investor" onclick="switchView('investor')">投資家視点</button>
+            <button class="tab" data-view="jpr" onclick="switchView('jpr')">JPR分析</button>
+        </div>
+
+        <div id="view-all" class="view active">
+            <!-- Capital Allocation Overview -->
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card-header">
+                    <h2>資本配分の全体像</h2>
+                </div>
+                <div class="card-body allocation-container">
+                    <div class="allocation-flow">
+                        <div class="allocation-box source">
+                            <div class="allocation-label">営業キャッシュフロー</div>
+                            <div class="allocation-value" style="color: var(--primary-light);">800百万円</div>
+                        </div>
+                        <div class="allocation-arrow">→</div>
+                        <div class="allocation-box use">
+                            <div class="allocation-label">成長投資</div>
+                            <div class="allocation-value" style="color: var(--performative);">400百万円</div>
+                            <div style="font-size: 0.7rem; color: var(--gray-700);">50%</div>
+                        </div>
+                        <div class="allocation-box use">
+                            <div class="allocation-label">維持投資</div>
+                            <div class="allocation-value" style="color: var(--performative);">150百万円</div>
+                            <div style="font-size: 0.7rem; color: var(--gray-700);">19%</div>
+                        </div>
+                        <div class="allocation-box use">
+                            <div class="allocation-label">株主還元</div>
+                            <div class="allocation-value" style="color: var(--performative);">200百万円</div>
+                            <div style="font-size: 0.7rem; color: var(--gray-700);">25%</div>
+                        </div>
+                        <div class="allocation-box" style="border-color: var(--warning); background: rgba(214,158,46,0.05);">
+                            <div class="allocation-label">内部留保</div>
+                            <div class="allocation-value" style="color: var(--warning);">50百万円</div>
+                            <div style="font-size: 0.7rem; color: var(--gray-700);">6%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-3">
+                <div class="card">
+                    <div class="score-display">
+                        <div class="score-value" id="totalScore">0</div>
+                        <div class="score-max">/ <span id="maxScore">10</span></div>
+                        <div class="score-stars" id="stars">☆☆☆☆☆</div>
+                        <div class="score-level" id="ratingLevel">評価中...</div>
+                    </div>
+                    <div class="card-body">
+                        <h3 style="margin-bottom: 12px; color: var(--primary);">スコア内訳</h3>
+                        <div style="margin-bottom: 8px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.875rem;">
+                                <span>形式点</span>
+                                <span id="formatScore">0</span> / 5
+                            </div>
+                            <div style="height: 8px; background: var(--gray-200); border-radius: 4px; margin-top: 4px;">
+                                <div id="formatBar" style="height: 100%; background: var(--primary-light); border-radius: 4px; width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.875rem;">
+                                <span>質点</span>
+                                <span id="qualityScore">0</span> / 5
+                            </div>
+                            <div style="height: 8px; background: var(--gray-200); border-radius: 4px; margin-top: 4px;">
+                                <div id="qualityBar" style="height: 100%; background: var(--success); border-radius: 4px; width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header constitutive">
+                        <h2>形式点 (Format Points)</h2>
+                    </div>
+                    <div class="card-body">
+                        <ul class="check-list" id="formatChecks"></ul>
+                        <div style="text-align: right; margin-top: 12px; font-weight: 600;">
+                            小計: <span id="formatSubtotal">0</span> / 5
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>質点 (Quality Points)</h2>
+                    </div>
+                    <div class="card-body">
+                        <ul class="check-list" id="qualityChecks"></ul>
+                        <div style="text-align: right; margin-top: 12px; font-weight: 600;">
+                            小計: <span id="qualitySubtotal">0</span> / 5
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Investment Criteria & Portfolio -->
+            <div class="grid grid-2" style="margin-top: 24px;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>投資判断基準</h2>
+                    </div>
+                    <div class="card-body">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>基準</th>
+                                    <th>閾値</th>
+                                    <th>現状</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>ハードルレート</td>
+                                    <td>WACC + 2% = 9%</td>
+                                    <td><span style="color: var(--warning);">一部適用</span></td>
+                                </tr>
+                                <tr>
+                                    <td>回収期間</td>
+                                    <td>5年以内</td>
+                                    <td><span style="color: var(--success);">適用中</span></td>
+                                </tr>
+                                <tr>
+                                    <td>NPV基準</td>
+                                    <td>正のNPV</td>
+                                    <td><span style="color: var(--danger);">未導入</span></td>
+                                </tr>
+                                <tr>
+                                    <td>IRR基準</td>
+                                    <td>WACC以上</td>
+                                    <td><span style="color: var(--danger);">未導入</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>資本配分推移 (3年)</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="allocationChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Business Portfolio Matrix -->
+            <div class="card" style="margin-top: 24px;">
+                <div class="card-header">
+                    <h2>事業ポートフォリオマトリクス</h2>
+                </div>
+                <div class="card-body">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>事業</th>
+                                <th>ROIC</th>
+                                <th>WACC比</th>
+                                <th>成長性</th>
+                                <th>投下資本</th>
+                                <th>方針</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>事業A（主力）</td>
+                                <td>8.5%</td>
+                                <td style="color: var(--success);">1.21x</td>
+                                <td>高</td>
+                                <td>2,500百万円</td>
+                                <td><span style="background: var(--success); color: white; padding: 2px 8px; border-radius: 4px;">積極投資</span></td>
+                            </tr>
+                            <tr>
+                                <td>事業B</td>
+                                <td>6.2%</td>
+                                <td style="color: var(--warning);">0.89x</td>
+                                <td>中</td>
+                                <td>1,500百万円</td>
+                                <td><span style="background: var(--warning); color: white; padding: 2px 8px; border-radius: 4px;">選択投資</span></td>
+                            </tr>
+                            <tr>
+                                <td>事業C</td>
+                                <td>3.1%</td>
+                                <td style="color: var(--danger);">0.44x</td>
+                                <td>低</td>
+                                <td>800百万円</td>
+                                <td><span style="background: var(--danger); color: white; padding: 2px 8px; border-radius: 4px;">撤退検討</span></td>
+                            </tr>
+                            <tr>
+                                <td>新規事業</td>
+                                <td>-2.0%</td>
+                                <td style="color: var(--danger);">-0.29x</td>
+                                <td>高</td>
+                                <td>200百万円</td>
+                                <td><span style="background: var(--primary-light); color: white; padding: 2px 8px; border-radius: 4px;">育成継続</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Shareholder Return Policy -->
+            <div class="card" style="margin-top: 24px;">
+                <div class="card-header">
+                    <h2>株主還元政策</h2>
+                </div>
+                <div class="card-body">
+                    <div class="grid grid-3" style="gap: 16px;">
+                        <div style="text-align: center; padding: 20px; background: var(--gray-50); border-radius: 8px;">
+                            <div style="font-size: 0.75rem; color: var(--gray-700);">配当性向</div>
+                            <div style="font-size: 2rem; font-weight: 600; color: var(--primary);">30%</div>
+                            <div style="font-size: 0.75rem; color: var(--gray-700);">目標: 35%以上</div>
+                        </div>
+                        <div style="text-align: center; padding: 20px; background: var(--gray-50); border-radius: 8px;">
+                            <div style="font-size: 0.75rem; color: var(--gray-700);">総還元性向</div>
+                            <div style="font-size: 2rem; font-weight: 600; color: var(--primary);">40%</div>
+                            <div style="font-size: 0.75rem; color: var(--gray-700);">（配当+自社株買い）</div>
+                        </div>
+                        <div style="text-align: center; padding: 20px; background: var(--gray-50); border-radius: 8px;">
+                            <div style="font-size: 0.75rem; color: var(--gray-700);">DOE</div>
+                            <div style="font-size: 2rem; font-weight: 600; color: var(--primary);">2.5%</div>
+                            <div style="font-size: 0.75rem; color: var(--gray-700);">株主資本配当率</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Improvement Actions -->
+            <div class="card" style="margin-top: 24px;">
+                <div class="card-header">
+                    <h2>改善アクション</h2>
+                </div>
+                <div class="card-body" id="actionItems"></div>
+            </div>
+
+            <!-- Yoshida Cycle -->
+            <div class="card" style="margin-top: 24px;">
+                <div class="card-header" style="border-left-color: var(--circulatory);">
+                    <h2>吉田理論: 機能分類</h2>
+                </div>
+                <div class="card-body">
+                    <div class="yoshida-cycle">
+                        <div class="yoshida-phase yoshida-completed">
+                            <div style="font-weight: 600;">構成機能</div>
+                            <div style="font-size: 0.75rem;">因子①②③ ✓</div>
+                        </div>
+                        <div class="yoshida-arrow">→</div>
+                        <div class="yoshida-phase yoshida-active">
+                            <div style="font-weight: 600;">遂行機能</div>
+                            <div style="font-size: 0.75rem;">因子④⑤⑥⑦⑧</div>
+                        </div>
+                        <div class="yoshida-arrow">→</div>
+                        <div class="yoshida-phase yoshida-pending">
+                            <div style="font-weight: 600;">循環機能</div>
+                            <div style="font-size: 0.75rem;">因子⑨⑩⑪⑫</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-cfo" class="view">
+            <div class="card">
+                <div class="card-header"><h2>CFO ダッシュボード</h2></div>
+                <div class="card-body">
+                    <div class="action-item action-high">
+                        <strong>1. 投資判断基準の明確化</strong>
+                        <p style="font-size: 0.875rem; margin-top: 8px;">ハードルレート（WACC+2%）をすべての投資案件に適用</p>
+                    </div>
+                    <div class="action-item action-high">
+                        <strong>2. 事業ポートフォリオ見直し</strong>
+                        <p style="font-size: 0.875rem; margin-top: 8px;">ROIC<WACCの事業C（800百万円）の撤退検討</p>
+                    </div>
+                    <div class="action-item action-medium">
+                        <strong>3. 株主還元方針の開示</strong>
+                        <p style="font-size: 0.875rem; margin-top: 8px;">配当性向35%+機動的自社株買いの方針を明文化</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-investor" class="view">
+            <div class="card">
+                <div class="card-header"><h2>投資家向け分析</h2></div>
+                <div class="card-body">
+                    <p style="margin-bottom: 16px;">資本配分に関する投資家の評価ポイント：</p>
+                    <ul style="list-style: disc; padding-left: 24px;">
+                        <li>投資判断基準（ハードルレート）が明確か</li>
+                        <li>ROIC<WACCの事業への対応方針</li>
+                        <li>株主還元の予測可能性</li>
+                        <li>成長投資と還元のバランス</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-jpr" class="view">
+            <div class="card">
+                <div class="card-header"><h2>JPR コンサルティング</h2></div>
+                <div class="card-body">
+                    <button class="btn btn-primary" onclick="alert('資本配分分析実行中...')">資本配分最適化分析</button>
+                    <button class="btn btn-outline" onclick="alert('GCC9BOX起動中...')">GCC9BOX ポートフォリオ分析</button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>TSE 12因子 IR改善管理システム | Powered by Claude Code + JPR</p>
+            <p style="font-size: 0.75rem; margin-top: 8px;">Last updated: <span id="lastUpdated"></span></p>
+        </footer>
+    </div>
+
+    <script type="module">
+    const FACTOR_5_CRITERIA = Object.freeze({
+        format: [
+            { id: 'F5-1', label: '資本配分方針（投資・還元・内部留保）を開示', maxPoints: 2 },
+            { id: 'F5-2', label: '投資判断基準（ハードルレート等）を明示', maxPoints: 2 },
+            { id: 'F5-3', label: '事業ポートフォリオ管理の仕組みを説明', maxPoints: 1 }
+        ],
+        quality: [
+            { id: 'Q5-1', label: 'ROIC<WACC事業への対応方針を明確化', maxPoints: 2 },
+            { id: 'Q5-2', label: '株主還元方針の根拠と継続性を説明', maxPoints: 2 },
+            { id: 'Q5-3', label: '資本配分の実績と計画の比較を開示', maxPoints: 1 }
+        ]
+    });
+
+    const calcFormatScore = (checks) => FACTOR_5_CRITERIA.format.reduce((t, c) => t + (checks[c.id] ? c.maxPoints : 0), 0);
+    const calcQualityScore = (checks) => FACTOR_5_CRITERIA.quality.reduce((t, c) => t + (checks[c.id] ? c.maxPoints : 0), 0);
+    const calcPercent = (score, max) => max > 0 ? Math.round((score / max) * 100) : 0;
+    const getRating = (percent) => {
+        if (percent >= 80) return { level: '卓越', stars: 5 };
+        if (percent >= 60) return { level: '良好', stars: 4 };
+        if (percent >= 40) return { level: '標準', stars: 3 };
+        if (percent >= 20) return { level: '要改善', stars: 2 };
+        return { level: '未着手', stars: 1 };
+    };
+    const genStars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+
+    const genImprovements = (formatChecks, qualityChecks) => {
+        const items = [];
+        if (!formatChecks['F5-1']) items.push({ priority: 'high', id: 'F5-1', text: '資本配分方針（成長投資50%、還元25%等）を中期経営計画に明記', stakeholder: '市川CFO' });
+        if (!formatChecks['F5-2']) items.push({ priority: 'high', id: 'F5-2', text: '投資判断基準（ハードルレートWACC+2%）を全社で統一', stakeholder: '市川CFO' });
+        if (!formatChecks['F5-3']) items.push({ priority: 'medium', id: 'F5-3', text: '事業ポートフォリオ管理（ROICマトリクス）を導入', stakeholder: '取締役会' });
+        if (!qualityChecks['Q5-1']) items.push({ priority: 'high', id: 'Q5-1', text: 'ROIC<WACC事業（事業C）の撤退・改善計画を策定', stakeholder: '渡辺CEO' });
+        if (!qualityChecks['Q5-2']) items.push({ priority: 'high', id: 'Q5-2', text: '株主還元方針（配当性向35%、DOE2.5%）の根拠を説明', stakeholder: '市川CFO' });
+        if (!qualityChecks['Q5-3']) items.push({ priority: 'medium', id: 'Q5-3', text: '資本配分の計画vs実績の比較分析を開示', stakeholder: 'JPR' });
+        return items;
+    };
+
+    let state = {
+        formatChecks: { 'F5-1': false, 'F5-2': false, 'F5-3': false },
+        qualityChecks: { 'Q5-1': false, 'Q5-2': false, 'Q5-3': false }
+    };
+
+    const loadState = async () => {
+        const saved = localStorage.getItem('factor5_9252');
+        if (saved) state = JSON.parse(saved);
+    };
+    const saveState = async () => localStorage.setItem('factor5_9252', JSON.stringify(state));
+
+    const renderChecks = () => {
+        document.getElementById('formatChecks').innerHTML = FACTOR_5_CRITERIA.format.map(c => `
+            <li class="check-item">
+                <div class="check-box ${state.formatChecks[c.id] ? 'checked' : 'unchecked'}" onclick="toggleCheck('format', '${c.id}')">${state.formatChecks[c.id] ? '✓' : '✗'}</div>
+                <span class="check-label">${c.id}: ${c.label}</span>
+                <span class="check-points">${state.formatChecks[c.id] ? c.maxPoints : 0}点</span>
+            </li>
+        `).join('');
+        document.getElementById('qualityChecks').innerHTML = FACTOR_5_CRITERIA.quality.map(c => `
+            <li class="check-item">
+                <div class="check-box ${state.qualityChecks[c.id] ? 'checked' : 'unchecked'}" onclick="toggleCheck('quality', '${c.id}')">${state.qualityChecks[c.id] ? '✓' : '✗'}</div>
+                <span class="check-label">${c.id}: ${c.label}</span>
+                <span class="check-points">${state.qualityChecks[c.id] ? c.maxPoints : 0}点</span>
+            </li>
+        `).join('');
+    };
+
+    const renderScores = () => {
+        const formatScore = calcFormatScore(state.formatChecks);
+        const qualityScore = calcQualityScore(state.qualityChecks);
+        const total = formatScore + qualityScore;
+        const percent = calcPercent(total, 10);
+        const rating = getRating(percent);
+        document.getElementById('totalScore').textContent = total;
+        document.getElementById('formatScore').textContent = formatScore;
+        document.getElementById('qualityScore').textContent = qualityScore;
+        document.getElementById('formatSubtotal').textContent = formatScore;
+        document.getElementById('qualitySubtotal').textContent = qualityScore;
+        document.getElementById('stars').textContent = genStars(rating.stars);
+        document.getElementById('ratingLevel').textContent = rating.level;
+        document.getElementById('formatBar').style.width = calcPercent(formatScore, 5) + '%';
+        document.getElementById('qualityBar').style.width = calcPercent(qualityScore, 5) + '%';
+    };
+
+    const renderActions = () => {
+        const improvements = genImprovements(state.formatChecks, state.qualityChecks);
+        const container = document.getElementById('actionItems');
+        if (improvements.length === 0) {
+            container.innerHTML = '<p style="color: var(--success); font-weight: 600;">全項目達成済み ✓</p>';
+            return;
+        }
+        container.innerHTML = improvements.map(item => `
+            <div class="action-item action-${item.priority}">
+                <div class="action-header">
+                    <span class="priority-badge priority-${item.priority}">${item.priority === 'high' ? '高' : '中'}</span>
+                    <span class="stakeholder-badge">${item.stakeholder}</span>
+                </div>
+                <div>${item.text}</div>
+            </div>
+        `).join('');
+    };
+
+    const renderAllocationChart = () => {
+        const ctx = document.getElementById('allocationChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['FY2024', 'FY2025', 'FY2026(計画)'],
+                datasets: [
+                    { label: '成長投資', data: [350, 400, 500], backgroundColor: '#38a169' },
+                    { label: '維持投資', data: [150, 150, 150], backgroundColor: '#3182ce' },
+                    { label: '株主還元', data: [150, 200, 250], backgroundColor: '#805ad5' },
+                    { label: '内部留保', data: [100, 50, 0], backgroundColor: '#d69e2e' }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } },
+                scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }
+            }
+        });
+    };
+
+    window.toggleCheck = (type, id) => {
+        if (type === 'format') state.formatChecks[id] = !state.formatChecks[id];
+        else state.qualityChecks[id] = !state.qualityChecks[id];
+        saveState();
+        render();
+    };
+
+    window.switchView = (view) => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelector(`[data-view="${view}"]`).classList.add('active');
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(`view-${view}`).classList.add('active');
+    };
+
+    const render = () => { renderChecks(); renderScores(); renderActions(); };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        await loadState();
+        render();
+        renderAllocationChart();
+        document.getElementById('lastUpdated').textContent = new Date().toLocaleString('ja-JP');
+    });
+    </script>
+</body>
+</html>

@@ -61,6 +61,7 @@ nul
 *.db
 *.sqlite
 *.sqlite3
+*.duckdb
 
 # Docker
 docker-compose.override.yml
@@ -149,3 +150,11 @@ claude_2025-*_*.env
 # Specific temporary files
 human_capital_nittoc.txt
 docs/openai_guide/
+
+# TSE 12 Points System - Exception to allow these files
+!web_search_listed_companies/9252_ラストワンマイル/tse_12points/html/
+!web_search_listed_companies/9252_ラストワンマイル/tse_12points/html/**
+!web_search_listed_companies/9252_ラストワンマイル/tse_12points/scripts/
+!web_search_listed_companies/9252_ラストワンマイル/tse_12points/scripts/**
+!web_search_listed_companies/9252_ラストワンマイル/tse_12points/md/
+!web_search_listed_companies/9252_ラストワンマイル/tse_12points/md/**
