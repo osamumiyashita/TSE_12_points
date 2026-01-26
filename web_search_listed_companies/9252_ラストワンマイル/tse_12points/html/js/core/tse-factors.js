@@ -17,7 +17,7 @@ export const TSE_FACTORS = Object.freeze({
   PHASE_I: {
     name: 'Phase I: 現状分析・評価',
     nameEn: 'Current Analysis & Evaluation',
-    yoshidaFunction: '構成機能', // Constitutive function
+    phaseType: '現状分析', // Analysis phase
     factors: [
       { id: 1, name: '資本コストを投資家視点で捉える', nameEn: 'Capture capital cost from investor perspective', maxScore: 10 },
       { id: 2, name: '多面的に分析・評価する', nameEn: 'Multidimensional analysis and evaluation', maxScore: 10 },
@@ -27,7 +27,7 @@ export const TSE_FACTORS = Object.freeze({
   PHASE_II: {
     name: 'Phase II: 取組みの検討・開示',
     nameEn: 'Initiative Planning & Disclosure',
-    yoshidaFunction: '遂行機能', // Performative function
+    phaseType: '計画・実行', // Execution phase
     factors: [
       { id: 4, name: '目標を設定する', nameEn: 'Set targets', maxScore: 10 },
       { id: 5, name: '資本配分を意識した施策を実行', nameEn: 'Execute capital allocation initiatives', maxScore: 10 },
@@ -39,7 +39,7 @@ export const TSE_FACTORS = Object.freeze({
   PHASE_III: {
     name: 'Phase III: 株主・投資者との対話',
     nameEn: 'Shareholder & Investor Dialogue',
-    yoshidaFunction: '循環機能', // Circulatory function (構成↔遂行)
+    phaseType: '対話・改善', // Dialogue & Improvement phase
     factors: [
       { id: 9, name: '経営陣・取締役会が関与する', nameEn: 'Management and board involvement', maxScore: 10 },
       { id: 10, name: '株主属性に応じたアプローチ', nameEn: 'Approach by shareholder attributes', maxScore: 10 },
@@ -191,7 +191,7 @@ export const generateFactor1Improvements = (formatChecks, qualityChecks) => {
       item: 'F1-1',
       suggestion: '株主資本コスト（CoE）の数値を決算説明資料または統合報告書に開示',
       stakeholder: '市川CFO',
-      yoshidaPhase: '遂行機能'
+      phase: '計画・実行'
     });
   }
   if (!formatChecks['F1-2']) {
@@ -200,7 +200,7 @@ export const generateFactor1Improvements = (formatChecks, qualityChecks) => {
       item: 'F1-2',
       suggestion: 'WACC（加重平均資本コスト）を算出し開示',
       stakeholder: '市川CFO',
-      yoshidaPhase: '遂行機能'
+      phase: '計画・実行'
     });
   }
   if (!formatChecks['F1-3']) {
@@ -209,7 +209,7 @@ export const generateFactor1Improvements = (formatChecks, qualityChecks) => {
       item: 'F1-3',
       suggestion: '資本コスト算出方法（CAPM、リスクフリーレート、β値等）を明記',
       stakeholder: '市川CFO',
-      yoshidaPhase: '構成機能'
+      phase: '現状分析'
     });
   }
 
@@ -220,7 +220,7 @@ export const generateFactor1Improvements = (formatChecks, qualityChecks) => {
       item: 'Q1-1',
       suggestion: '投資家サーベイを実施し、投資家視点での資本コスト期待を検証',
       stakeholder: 'JPR + 市川CFO',
-      yoshidaPhase: '循環機能'
+      phase: '対話・改善'
     });
   }
   if (!qualityChecks['Q1-2']) {
@@ -229,7 +229,7 @@ export const generateFactor1Improvements = (formatChecks, qualityChecks) => {
       item: 'Q1-2',
       suggestion: '同業他社との資本コスト比較分析を実施',
       stakeholder: 'JPR',
-      yoshidaPhase: '構成機能'
+      phase: '現状分析'
     });
   }
 
@@ -403,7 +403,7 @@ export const generateFactor2Improvements = (formatChecks, qualityChecks) => {
       item: 'F2-1',
       suggestion: 'ROE/ROIC分解（DuPont分析）を決算説明資料に掲載',
       stakeholder: '市川CFO',
-      yoshidaPhase: '遂行機能'
+      phase: '計画・実行'
     });
   }
   if (!formatChecks['F2-2']) {
@@ -412,7 +412,7 @@ export const generateFactor2Improvements = (formatChecks, qualityChecks) => {
       item: 'F2-2',
       suggestion: '事業セグメント別ROIC分析を開示（収益性と資本効率の可視化）',
       stakeholder: '市川CFO',
-      yoshidaPhase: '遂行機能'
+      phase: '計画・実行'
     });
   }
   if (!formatChecks['F2-3']) {
@@ -421,7 +421,7 @@ export const generateFactor2Improvements = (formatChecks, qualityChecks) => {
       item: 'F2-3',
       suggestion: '3年以上の時系列推移グラフを作成',
       stakeholder: 'CFO部下',
-      yoshidaPhase: '構成機能'
+      phase: '現状分析'
     });
   }
 
@@ -432,7 +432,7 @@ export const generateFactor2Improvements = (formatChecks, qualityChecks) => {
       item: 'Q2-1',
       suggestion: '価値創造額（投下資本×WACC×(ROIC/WACC-1)）を算出・開示',
       stakeholder: 'JPR + 市川CFO',
-      yoshidaPhase: '循環機能'
+      phase: '対話・改善'
     });
   }
   if (!qualityChecks['Q2-2']) {
@@ -441,7 +441,7 @@ export const generateFactor2Improvements = (formatChecks, qualityChecks) => {
       item: 'Q2-2',
       suggestion: '同業他社とのROIC/WACC/価値創造額比較分析を実施',
       stakeholder: 'JPR',
-      yoshidaPhase: '構成機能'
+      phase: '現状分析'
     });
   }
   if (!qualityChecks['Q2-3']) {
@@ -450,7 +450,7 @@ export const generateFactor2Improvements = (formatChecks, qualityChecks) => {
       item: 'Q2-3',
       suggestion: '経営者目線の分解式（売上高 × (NOPATマージン - WACC×IC比)）を活用',
       stakeholder: 'JPR + 市川CFO',
-      yoshidaPhase: '遂行機能'
+      phase: '計画・実行'
     });
   }
   if (!qualityChecks['Q2-4']) {
@@ -459,7 +459,7 @@ export const generateFactor2Improvements = (formatChecks, qualityChecks) => {
       item: 'Q2-4',
       suggestion: 'GCC9BOXフレームワークでの10年予測モデル構築',
       stakeholder: 'JPR',
-      yoshidaPhase: '循環機能'
+      phase: '対話・改善'
     });
   }
 

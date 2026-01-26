@@ -134,7 +134,7 @@ export const STAKEHOLDERS = Object.freeze({
     role: 'IR改善支援',
     responsibilities: [
       'TSE 12因子評価',
-      '吉田理論分析',
+      'TSE 12因子分析',
       '改善提案の作成',
       '投資家視点のアドバイス',
       'ベンチマーク分析'
